@@ -92,7 +92,8 @@ public abstract class AsmTest {
    * The expected pattern (i.e. regular expression) that ASM's UnsupportedOperationException
    * messages are supposed to match.
    */
-  public static final String UNSUPPORTED_OPERATION_MESSAGE_PATTERN = ".* requires ASM[56789].*";
+  public static final String UNSUPPORTED_OPERATION_MESSAGE_PATTERN =
+      ".* requires ASM(10|[56789]).*";
 
   /** JDK version with the corresponding ASM version. */
   enum JdkVersion {

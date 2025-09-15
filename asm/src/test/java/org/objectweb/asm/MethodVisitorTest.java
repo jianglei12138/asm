@@ -420,6 +420,255 @@ class MethodVisitorTest extends AsmTest {
         "LogMethodVisitor:m54()V;MethodVisitor4:m5()V;MethodVisitor5:m()V;", log.toString());
   }
 
+  /** Tests the ASM9 visitFrame on an ASM9 visitor. */
+  @Test
+  @SuppressWarnings("deprecation")
+  void testDeprecatedVisitFrame_asm9Visitor() {
+    StringWriter log = new StringWriter();
+    LogMethodVisitor logMethodVisitor = new LogMethodVisitor(log);
+    MethodVisitor methodVisitor = new MethodVisitor9(logMethodVisitor);
+
+    methodVisitor.visitFrame(Opcodes.F_NEW, 1, new Object[] {"x"}, 0, null);
+
+    assertEquals("LogMethodVisitor:-1:1:x;", log.toString());
+  }
+
+  /** Tests the ASM9 visitFrame on an ASM9 visitor which overrides this method. */
+  @Test
+  @SuppressWarnings("deprecation")
+  void testDeprecatedVisitFrame_overridenAsm9Visitor() {
+    StringWriter log = new StringWriter();
+    LogMethodVisitor logMethodVisitor = new LogMethodVisitor(log);
+    MethodVisitor methodVisitor = new MethodVisitor9Override(logMethodVisitor, log);
+
+    methodVisitor.visitFrame(Opcodes.F_NEW, 1, new Object[] {"x"}, 0, null);
+
+    assertEquals("LogMethodVisitor:-1:1:xv9;MethodVisitor9:-1:1:x;", log.toString());
+  }
+
+  /** Tests the ASM9 visitFrame on an ASM10 visitor. */
+  @Test
+  @SuppressWarnings("deprecation")
+  void testDeprecatedVisitFrame_asm10Visitor() {
+    StringWriter log = new StringWriter();
+    LogMethodVisitor logMethodVisitor = new LogMethodVisitor(log);
+    MethodVisitor methodVisitor = new MethodVisitor10(logMethodVisitor);
+
+    methodVisitor.visitFrame(Opcodes.F_NEW, 1, new Object[] {"x"}, 0, null);
+
+    assertEquals("LogMethodVisitor:-1:1:x;", log.toString());
+  }
+
+  /** Tests the ASM9 visitFrame on an ASM10 visitor which overrides the ASM10 method. */
+  @Test
+  @SuppressWarnings("deprecation")
+  void testDeprecatedVisitFrame_overridenAsm10Visitor() {
+    StringWriter log = new StringWriter();
+    LogMethodVisitor logMethodVisitor = new LogMethodVisitor(log);
+    MethodVisitor methodVisitor = new MethodVisitor10Override(logMethodVisitor, log);
+
+    methodVisitor.visitFrame(Opcodes.F_NEW, 1, new Object[] {"x"}, 0, null);
+
+    assertEquals("LogMethodVisitor:-1:1:xv10;MethodVisitor10:-1:1:x;", log.toString());
+  }
+
+  /**
+   * Tests the ASM9 visitFrame on an ASM9 visitor which overrides this method, and is a subclass of
+   * an ASM subclass of MethodVisitor.
+   */
+  @Test
+  @SuppressWarnings("deprecation")
+  void testDeprecatedVisitFrame_userTraceMethodVisitor9() {
+    StringWriter log = new StringWriter();
+    LogMethodVisitor logMethodVisitor = new LogMethodVisitor(log);
+    MethodVisitor methodVisitor = new UserTraceMethodVisitor9(logMethodVisitor, log);
+
+    methodVisitor.visitFrame(Opcodes.F_NEW, 1, new Object[] {"x"}, 0, null);
+
+    assertEquals(
+        "LogMethodVisitor:-1:1:x;TraceMethodVisitor:-1:1:x;UserTraceMethodVisitor9:-1:1:x;",
+        log.toString());
+  }
+
+  /**
+   * Tests the ASM9 visitFrame on an ASM10 visitor which overrides the ASM10 method, and is a
+   * subclass of an ASM subclass of MethodVisitor.
+   */
+  @Test
+  @SuppressWarnings("deprecation")
+  void testDeprecatedVisitFrame_userTraceMethodVisitor10() {
+    StringWriter log = new StringWriter();
+    LogMethodVisitor logMethodVisitor = new LogMethodVisitor(log);
+    MethodVisitor methodVisitor = new UserTraceMethodVisitor10(logMethodVisitor, log);
+
+    methodVisitor.visitFrame(Opcodes.F_NEW, 1, new Object[] {"x"}, 0, null);
+
+    assertEquals(
+        "LogMethodVisitor:-1:1:x;TraceMethodVisitor:-1:1:x;UserTraceMethodVisitor10:-1:1:x;",
+        log.toString());
+  }
+
+  /**
+   * Tests that method visitors with different API versions can be chained together and produce the
+   * expected result, when calling the ASM9 visitFrame on the first visitor.
+   */
+  @Test
+  @SuppressWarnings("deprecation")
+  void testDeprecatedVisitFrame_mixedVisitorChain() {
+    StringWriter log = new StringWriter();
+    LogMethodVisitor logMethodVisitor = new LogMethodVisitor(log);
+    MethodVisitor methodVisitor =
+        new MethodVisitor9Override(
+            new MethodVisitor9(
+                new MethodVisitor10Override(new MethodVisitor10(logMethodVisitor), log)),
+            log);
+
+    methodVisitor.visitFrame(Opcodes.F_NEW, 1, new Object[] {"x"}, 0, null);
+
+    assertEquals(
+        "LogMethodVisitor:-1:1:xv9v10;MethodVisitor10:-1:1:xv9;MethodVisitor9:-1:1:x;",
+        log.toString());
+  }
+
+  /** Tests the ASM10 visitFrame on an ASM9 visitor, with unsetFields set to null. */
+  @Test
+  void testVisitFrame_asm9Visitor_nullUnsetFields() {
+    StringWriter log = new StringWriter();
+    LogMethodVisitor logMethodVisitor = new LogMethodVisitor(log);
+    MethodVisitor methodVisitor = new MethodVisitor9(logMethodVisitor);
+
+    methodVisitor.visitFrame(Opcodes.F_NEW, 1, new Object[] {"x"}, 0, null, null);
+
+    assertEquals("LogMethodVisitor:-1:1:x;", log.toString());
+  }
+
+  /** Tests the ASM10 visitFrame on an ASM9 visitor, with unsetFields not null. */
+  @Test
+  void testVisitFrame_asm9Visitor_nonNullUnsetFields() {
+    StringWriter log = new StringWriter();
+    LogMethodVisitor logMethodVisitor = new LogMethodVisitor(log);
+    MethodVisitor methodVisitor = new MethodVisitor9(logMethodVisitor);
+
+    Executable visitFrame =
+        () ->
+            methodVisitor.visitFrame(Opcodes.F_NEW, 1, new Object[] {"x"}, 0, null, new String[0]);
+
+    Exception exception = assertThrows(UnsupportedOperationException.class, visitFrame);
+    assertTrue(exception.getMessage().matches(UNSUPPORTED_OPERATION_MESSAGE_PATTERN));
+  }
+
+  /**
+   * Tests the ASM10 visitFrame on an ASM9 visitor which overrides the ASM9 method, with unsetFields
+   * set to null.
+   */
+  @Test
+  void testVisitFrame_overridenAsm9Visitor_nullUnsetFields() {
+    StringWriter log = new StringWriter();
+    LogMethodVisitor logMethodVisitor = new LogMethodVisitor(log);
+    MethodVisitor methodVisitor = new MethodVisitor9Override(logMethodVisitor, log);
+
+    methodVisitor.visitFrame(Opcodes.F_NEW, 1, new Object[] {"x"}, 0, null, null);
+
+    assertEquals("LogMethodVisitor:-1:1:xv9;MethodVisitor9:-1:1:x;", log.toString());
+  }
+
+  /**
+   * Tests the ASM10 visitFrame on an ASM9 visitor which overrides the ASM9 method, with unsetFields
+   * not null.
+   */
+  @Test
+  void testVisitFrame_overridenAsm9Visitor_nonNullUnsetFields() {
+    StringWriter log = new StringWriter();
+    LogMethodVisitor logMethodVisitor = new LogMethodVisitor(log);
+    MethodVisitor methodVisitor = new MethodVisitor9Override(logMethodVisitor, log);
+
+    Executable visitFrame =
+        () ->
+            methodVisitor.visitFrame(Opcodes.F_NEW, 1, new Object[] {"x"}, 0, null, new String[0]);
+
+    Exception exception = assertThrows(UnsupportedOperationException.class, visitFrame);
+    assertTrue(exception.getMessage().matches(UNSUPPORTED_OPERATION_MESSAGE_PATTERN));
+  }
+
+  /** Tests the ASM10 visitFrame on an ASM10 visitor. */
+  @Test
+  void testVisitFrame_asm10Visitor() {
+    StringWriter log = new StringWriter();
+    LogMethodVisitor logMethodVisitor = new LogMethodVisitor(log);
+    MethodVisitor methodVisitor = new MethodVisitor10(logMethodVisitor);
+
+    methodVisitor.visitFrame(Opcodes.F_NEW, 1, new Object[] {"x"}, 0, null, null);
+
+    assertEquals("LogMethodVisitor:-1:1:x;", log.toString());
+  }
+
+  /** Tests the ASM10 visitFrame on an ASM10 visitor which overrides this method. */
+  @Test
+  void testVisitFrame_overridenAsm10Visitor() {
+    StringWriter log = new StringWriter();
+    LogMethodVisitor logMethodVisitor = new LogMethodVisitor(log);
+    MethodVisitor methodVisitor = new MethodVisitor10Override(logMethodVisitor, log);
+
+    methodVisitor.visitFrame(Opcodes.F_NEW, 1, new Object[] {"x"}, 0, null, null);
+
+    assertEquals("LogMethodVisitor:-1:1:xv10;MethodVisitor10:-1:1:x;", log.toString());
+  }
+
+  /**
+   * Tests the ASM10 visitFrame on an ASM9 visitor which overrides this method, and is a subclass of
+   * an ASM subclass of MethodVisitor.
+   */
+  @Test
+  void testVisitFrame_userTraceMethodVisitor9() {
+    StringWriter log = new StringWriter();
+    LogMethodVisitor logMethodVisitor = new LogMethodVisitor(log);
+    MethodVisitor methodVisitor = new UserTraceMethodVisitor9(logMethodVisitor, log);
+
+    methodVisitor.visitFrame(Opcodes.F_NEW, 1, new Object[] {"x"}, 0, null, null);
+
+    assertEquals(
+        "LogMethodVisitor:-1:1:x;TraceMethodVisitor:-1:1:x;UserTraceMethodVisitor9:-1:1:x;",
+        log.toString());
+  }
+
+  /**
+   * Tests the ASM10 visitFrame on an ASM10 visitor which overrides this method, and is a subclass
+   * of an ASM subclass of MethodVisitor.
+   */
+  @Test
+  void testVisitFrame_userTraceMethodVisitor10() {
+    StringWriter log = new StringWriter();
+    LogMethodVisitor logMethodVisitor = new LogMethodVisitor(log);
+    MethodVisitor methodVisitor = new UserTraceMethodVisitor10(logMethodVisitor, log);
+
+    methodVisitor.visitFrame(Opcodes.F_NEW, 1, new Object[] {"x"}, 0, null, null);
+
+    assertEquals(
+        "LogMethodVisitor:-1:1:x;TraceMethodVisitor:-1:1:x;UserTraceMethodVisitor10:-1:1:x;",
+        log.toString());
+  }
+
+  /**
+   * Tests that method visitors with different API versions can be chained together and produce the
+   * expected result, when calling the ASM10 visitFrame on the first visitor.
+   */
+  @Test
+  void testVisitFrame_mixedVisitorChain() {
+    StringWriter log = new StringWriter();
+    LogMethodVisitor logMethodVisitor = new LogMethodVisitor(log);
+    MethodVisitor methodVisitor =
+        new MethodVisitor10Override(
+            new MethodVisitor10(
+                new MethodVisitor9Override(new MethodVisitor9(logMethodVisitor), log)),
+            log);
+
+    methodVisitor.visitFrame(Opcodes.F_NEW, 1, new Object[] {"x"}, 0, null, null);
+
+    assertEquals(
+        "LogMethodVisitor:-1:1:xv10v9;MethodVisitor9:-1:1:xv10;MethodVisitor10:-1:1:x;",
+        log.toString());
+  }
+
   /** An ASM4 {@link MethodVisitor} which does not override the ASM4 visitMethodInsn method. */
   private static class MethodVisitor4 extends MethodVisitor {
     MethodVisitor4(final MethodVisitor methodVisitor) {
@@ -429,7 +678,7 @@ class MethodVisitorTest extends AsmTest {
 
   /**
    * An ASM4 {@link MethodVisitor} which overrides the ASM4 visitMethodInsn method, by adding "v4"
-   * at the end of method names and by duplicating the instruction.
+   * at the end of method names and by logging the instruction.
    */
   private static class MethodVisitor4Override extends MethodVisitor {
 
@@ -478,9 +727,76 @@ class MethodVisitorTest extends AsmTest {
     }
   }
 
+  /** An ASM9 {@link MethodVisitor} which does not override the ASM9 visitFrame method. */
+  private static class MethodVisitor9 extends MethodVisitor {
+    MethodVisitor9(final MethodVisitor methodVisitor) {
+      super(Opcodes.ASM9, methodVisitor);
+    }
+  }
+
+  /**
+   * An ASM9 {@link MethodVisitor} which overrides the ASM9 visitFrame method, by adding "v9" at the
+   * end of local[0] and by logging some frame data.
+   */
+  private static class MethodVisitor9Override extends MethodVisitor {
+
+    private final StringWriter log;
+
+    MethodVisitor9Override(final MethodVisitor methodVisitor, final StringWriter log) {
+      super(Opcodes.ASM9, methodVisitor);
+      this.log = log;
+    }
+
+    @Deprecated
+    @Override
+    public void visitFrame(
+        final int type,
+        final int numLocal,
+        final Object[] local,
+        final int numStack,
+        final Object[] stack) {
+      Object[] newLocal = local.clone();
+      newLocal[0] = ((String) newLocal[0]) + "v9";
+      super.visitFrame(type, numLocal, newLocal, numStack, stack);
+      log.append("MethodVisitor9:" + type + ":" + numLocal + ":" + local[0] + ";");
+    }
+  }
+
+  /** An ASM10 {@link MethodVisitor} which does not override the ASM10 visitFrame method. */
+  private static class MethodVisitor10 extends MethodVisitor {
+    MethodVisitor10(final MethodVisitor methodVisitor) {
+      super(Opcodes.ASM10, methodVisitor);
+    }
+  }
+
+  /** An ASM10 {@link MethodVisitor} which overrides the ASM10 visitFrame method. */
+  private static class MethodVisitor10Override extends MethodVisitor {
+
+    private final StringWriter log;
+
+    MethodVisitor10Override(final MethodVisitor methodVisitor, final StringWriter log) {
+      super(Opcodes.ASM10, methodVisitor);
+      this.log = log;
+    }
+
+    @Override
+    public void visitFrame(
+        final int type,
+        final int numLocal,
+        final Object[] local,
+        final int numStack,
+        final Object[] stack,
+        final String[] unsetFields) {
+      Object[] newLocal = local.clone();
+      newLocal[0] = ((String) newLocal[0]) + "v10";
+      super.visitFrame(type, numLocal, newLocal, numStack, stack, unsetFields);
+      log.append("MethodVisitor10:" + type + ":" + numLocal + ":" + local[0] + ";");
+    }
+  }
+
   /**
    * An ASM-like {@link MethodVisitor} subclass, which overrides the ASM5 visitMethodInsn method,
-   * but can be used with any API version.
+   * and the ASM10 visitFrame method, but can be used with any API version.
    */
   private static class TraceMethodVisitor extends MethodVisitor {
 
@@ -489,6 +805,25 @@ class MethodVisitorTest extends AsmTest {
     TraceMethodVisitor(final int api, final MethodVisitor methodVisitor, final StringWriter log) {
       super(api, methodVisitor);
       this.log = log;
+    }
+
+    @Override
+    public void visitFrame(
+        final int type,
+        final int numLocalAndSource,
+        final Object[] local,
+        final int numStack,
+        final Object[] stack,
+        final String[] unsetFields) {
+      if (api < Opcodes.ASM10 && (numLocalAndSource & Opcodes.SOURCE_DEPRECATED) == 0) {
+        // Redirect the call to the deprecated version of this method.
+        super.visitFrame(type, numLocalAndSource, local, numStack, stack, unsetFields);
+        return;
+      }
+      super.visitFrame(type, numLocalAndSource, local, numStack, stack, unsetFields);
+      int numLocal = numLocalAndSource & ~Opcodes.SOURCE_MASK;
+
+      log.append("TraceMethodVisitor:" + type + ":" + numLocal + ":" + local[0] + ";");
     }
 
     @Override
@@ -544,14 +879,65 @@ class MethodVisitorTest extends AsmTest {
     }
   }
 
-  /** A {@link MethodVisitor} that logs the calls to its visitMethodInsn method. */
+  /** A user subclass of {@link TraceMethodVisitor}, implemented for ASM9. */
+  private static class UserTraceMethodVisitor9 extends TraceMethodVisitor {
+
+    UserTraceMethodVisitor9(final MethodVisitor methodVisitor, final StringWriter log) {
+      super(Opcodes.ASM9, methodVisitor, log);
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void visitFrame(
+        final int type,
+        final int numLocal,
+        final Object[] local,
+        final int numStack,
+        final Object[] stack) {
+      super.visitFrame(type, numLocal, local, numStack, stack);
+      log.append("UserTraceMethodVisitor9:" + type + ":" + numLocal + ":" + local[0] + ";");
+    }
+  }
+
+  /** A user subclass of {@link TraceMethodVisitor}, implemented for ASM10. */
+  private static class UserTraceMethodVisitor10 extends TraceMethodVisitor {
+
+    UserTraceMethodVisitor10(final MethodVisitor methodVisitor, final StringWriter log) {
+      super(Opcodes.ASM10, methodVisitor, log);
+    }
+
+    @Override
+    public void visitFrame(
+        final int type,
+        final int numLocal,
+        final Object[] local,
+        final int numStack,
+        final Object[] stack,
+        final String[] unsetFields) {
+      super.visitFrame(type, numLocal, local, numStack, stack, unsetFields);
+      log.append("UserTraceMethodVisitor10:" + type + ":" + numLocal + ":" + local[0] + ";");
+    }
+  }
+
+  /** A {@link MethodVisitor} that logs the calls to its visitFrame and visitMethodInsn methods. */
   private static class LogMethodVisitor extends MethodVisitor {
 
     private final StringWriter log;
 
     LogMethodVisitor(final StringWriter log) {
-      super(/* latest */ Opcodes.ASM10_EXPERIMENTAL);
+      super(/* latest */ Opcodes.ASM10);
       this.log = log;
+    }
+
+    @Override
+    public void visitFrame(
+        final int type,
+        final int numLocal,
+        final Object[] local,
+        final int numStack,
+        final Object[] stack,
+        final String[] unsetFields) {
+      log.append("LogMethodVisitor:" + type + ":" + numLocal + ":" + local[0] + ";");
     }
 
     @Override

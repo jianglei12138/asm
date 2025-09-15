@@ -49,6 +49,7 @@ public interface Opcodes {
   int ASM7 = 7 << 16 | 0 << 8;
   int ASM8 = 8 << 16 | 0 << 8;
   int ASM9 = 9 << 16 | 0 << 8;
+  int ASM10 = 11 << 16 | 0 << 8;
 
   /**
    * <i>Experimental, use at your own risk. This field will be renamed when it becomes stable, this
@@ -56,7 +57,7 @@ public interface Opcodes {
    *
    * @deprecated This API is experimental.
    */
-  @Deprecated int ASM10_EXPERIMENTAL = 1 << 24 | 10 << 16 | 0 << 8;
+  @Deprecated int ASM10_EXPERIMENTAL = 10 << 16 | 0 << 8;
 
   /*
    * Internal flags used to redirect calls to deprecated methods. For instance, if a visitOldStuff
@@ -260,7 +261,7 @@ public interface Opcodes {
    * </ul>
    */
 
-  int SOURCE_DEPRECATED = 0x100;
+  int SOURCE_DEPRECATED = 0x80000000;
   int SOURCE_MASK = SOURCE_DEPRECATED;
 
   // Java ClassFile versions (the minor version is stored in the 16 most significant bits, and the
@@ -292,6 +293,7 @@ public interface Opcodes {
   int V24 = 0 << 16 | 68;
   int V25 = 0 << 16 | 69;
   int V26 = 0 << 16 | 70;
+  int V27 = 0 << 16 | 71;
 
   /**
    * Version flag indicating that the class is using 'preview' features.
@@ -325,6 +327,7 @@ public interface Opcodes {
   int ACC_INTERFACE = 0x0200; // class
   int ACC_ABSTRACT = 0x0400; // class, method
   int ACC_STRICT = 0x0800; // method
+  int ACC_STRICT_INIT = 0x0800; // field
   int ACC_SYNTHETIC = 0x1000; // class, field, method, parameter, module *
   int ACC_ANNOTATION = 0x2000; // class
   int ACC_ENUM = 0x4000; // class(?) field inner

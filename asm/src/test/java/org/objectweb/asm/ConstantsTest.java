@@ -230,6 +230,7 @@ class ConstantsTest {
       case "ASM7":
       case "ASM8":
       case "ASM9":
+      case "ASM10":
       case "ASM10_EXPERIMENTAL":
         return ConstantType.ASM_VERSION;
       case "V_PREVIEW":
@@ -259,6 +260,7 @@ class ConstantsTest {
       case "V24":
       case "V25":
       case "V26":
+      case "V27":
         return ConstantType.CLASS_VERSION;
       case "ACC_PUBLIC":
       case "ACC_PRIVATE":
@@ -278,6 +280,7 @@ class ConstantsTest {
       case "ACC_INTERFACE":
       case "ACC_ABSTRACT":
       case "ACC_STRICT":
+      case "ACC_STRICT_INIT":
       case "ACC_SYNTHETIC":
       case "ACC_ANNOTATION":
       case "ACC_ENUM":

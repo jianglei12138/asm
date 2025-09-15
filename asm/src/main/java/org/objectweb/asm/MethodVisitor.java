@@ -81,7 +81,8 @@ public abstract class MethodVisitor {
    *     be null.
    */
   protected MethodVisitor(final int api, final MethodVisitor methodVisitor) {
-    if (api != Opcodes.ASM9
+    if (api != Opcodes.ASM10
+        && api != Opcodes.ASM9
         && api != Opcodes.ASM8
         && api != Opcodes.ASM7
         && api != Opcodes.ASM6
@@ -285,7 +286,7 @@ public abstract class MethodVisitor {
    *
    * @param type the type of this stack map frame. Must be {@link Opcodes#F_NEW} for expanded
    *     frames, or {@link Opcodes#F_FULL}, {@link Opcodes#F_APPEND}, {@link Opcodes#F_CHOP}, {@link
-   *     Opcodes#F_SAME} or {@link Opcodes#F_APPEND}, {@link Opcodes#F_SAME1} for compressed frames.
+   *     Opcodes#F_SAME}, or {@link Opcodes#F_SAME1} for compressed frames.
    * @param numLocal the number of local variables in the visited frame. Long and double values
    *     count for one variable.
    * @param local the local variable types in this frame. This array must not be modified. Primitive
@@ -302,15 +303,126 @@ public abstract class MethodVisitor {
    * @throws IllegalStateException if a frame is visited just after another one, without any
    *     instruction between the two (unless this frame is a Opcodes#F_SAME frame, in which case it
    *     is silently ignored).
+   * @deprecated use {@link #visitFrame(int, int, Object[], int, Object[], String[])} instead.
    */
+  @Deprecated
   public void visitFrame(
       final int type,
       final int numLocal,
       final Object[] local,
       final int numStack,
       final Object[] stack) {
+    int numLocalAndSource = numLocal | (api < Opcodes.ASM10 ? Opcodes.SOURCE_DEPRECATED : 0);
+    visitFrame(type, numLocalAndSource, local, numStack, stack, null);
+  }
+
+  /**
+   * Visits the current state of the local variables and operand stack elements and, in
+   * constructors, the instance initialization state. This method must(*) be called <i>just
+   * before</i> any instruction <b>i</b> that follows an unconditional branch instruction such as
+   * GOTO or THROW, that is the target of a jump instruction, or that starts an exception handler
+   * block. The arguments must describe the values of the local variables and of the operand stack
+   * elements, and the instance initialization state, <i>just before</i> <b>i</b> is executed.<br>
+   * <br>
+   * (*) this is mandatory only for classes whose version is greater than or equal to {@link
+   * Opcodes#V1_6}. <br>
+   * <br>
+   * The frames of a method must be given either in expanded form, or in compressed form (all frames
+   * must use the same format, i.e. you must not mix expanded and compressed frames within a single
+   * method):
+   *
+   * <ul>
+   *   <li>In expanded form, all frames must have the {@link Opcodes#F_NEW} type. In this form
+   *       <code>numLocal</code>, <code>local</code>, <code>numStack</code>, and <code>stack</code>
+   *       must describe all the local variables and operand stack elements of the current frame,
+   *       independently of any other frame. In addition, <code>unsetFields</code> must describe the
+   *       instance initialization state as follows:
+   *       <ul>
+   *         <li>if <code>local</code> contains an {@link Opcodes#UNINITIALIZED_THIS} value <code>
+   *             unsetFields</code> must contain the name and descriptor of the non static {@link
+   *             Opcodes#ACC_STRICT_INIT} fields of the current class which might not have been set
+   *             when execution reaches this instruction (the name and descriptor of the <i>i</i>-th
+   *             field must be in elements 2<i>i</i> and 2<i>i</i>+1). Note that this list might be
+   *             empty. In fact a super class constructor can only be called when <code>unsetFields
+   *             </code> is not {@literal null} but empty.
+   *         <li>otherwise <code>unsetFields</code> must be {@literal null}.
+   *       </ul>
+   *   <li>In compressed form, frames are basically "deltas" from the state of the previous frame:
+   *       <ul>
+   *         <li>{@link Opcodes#F_SAME} represents a frame with exactly the same locals as the
+   *             previous frame and with the empty stack.
+   *         <li>{@link Opcodes#F_SAME1} represents a frame with exactly the same locals as the
+   *             previous frame and with single value on the stack (<code>numStack</code> is 1 and
+   *             <code>stack[0]</code> contains value for the type of the stack item).
+   *         <li>{@link Opcodes#F_APPEND} represents a frame whose current locals are the same as
+   *             the locals in the previous frame, except that additional locals are defined (<code>
+   *             numLocal</code> is 1, 2 or 3 and <code>local</code> elements contains values
+   *             representing added types).
+   *         <li>{@link Opcodes#F_CHOP} represents a frame whose current locals are the same as the
+   *             locals in the previous frame, except that the last 1 to 3 locals are absent, and
+   *             with the empty stack (<code>numLocal</code> is 1, 2 or 3).
+   *         <li>{@link Opcodes#F_FULL} represents a complete frame data, in the same format as
+   *             described above for the {@link Opcodes#F_NEW} type.
+   *       </ul>
+   *       In addition, <code>unsetFields</code> is also a "delta" from the previous frame. The
+   *       corresponding expanded value is defined as follows:
+   *       <ul>
+   *         <li>if <code>unsetFields</code> is not {@literal null}, or if the expanded local
+   *             variables of this frame do <i>not</i> contain an {@link Opcodes#UNINITIALIZED_THIS}
+   *             value, the expanded value is equal to <code>unsetFields</code>.
+   *         <li>otherwise (i.e., if <code>unsetFields</code> is {@literal null} and if the expanded
+   *             local variables contain an {@link Opcodes#UNINITIALIZED_THIS} value), the expanded
+   *             value is equal to the expanded <code>unsetFields</code> of the previous frame or,
+   *             if it is {@literal null}, to the empty array.
+   *       </ul>
+   * </ul>
+   *
+   * <br>
+   * In both cases the first frame, corresponding to the method's parameters and access flags, is
+   * implicit and must not be visited. Also, it is illegal to visit two or more frames for the same
+   * code location (i.e., at least one instruction must be visited between two calls to {@link
+   * #visitFrame}).
+   *
+   * @param type the type of this stack map frame. Must be {@link Opcodes#F_NEW} for expanded
+   *     frames, or {@link Opcodes#F_FULL}, {@link Opcodes#F_APPEND}, {@link Opcodes#F_CHOP}, {@link
+   *     Opcodes#F_SAME}, or {@link Opcodes#F_SAME1} for compressed frames.
+   * @param numLocal the number of local variables in the visited frame. Long and double values
+   *     count for one variable.
+   * @param local the local variable types in this frame. This array must not be modified. Primitive
+   *     types are represented by {@link Opcodes#TOP}, {@link Opcodes#INTEGER}, {@link
+   *     Opcodes#FLOAT}, {@link Opcodes#LONG}, {@link Opcodes#DOUBLE}, {@link Opcodes#NULL} or
+   *     {@link Opcodes#UNINITIALIZED_THIS} (long and double are represented by a single element).
+   *     Reference types are represented by String objects (representing internal names, see {@link
+   *     Type#getInternalName()}), and uninitialized types by {@link Label} objects (this label
+   *     designates the NEW instruction that created this uninitialized value).
+   * @param numStack the number of operand stack elements in the visited frame. Long and double
+   *     values count for one stack element.
+   * @param stack the operand stack types in this frame. This array must not be modified. Its
+   *     content has the same format as the "local" array.
+   * @param unsetFields the unset instance fields. This field must be {@literal null} in class files
+   *     whose version is less than {@link Opcodes#V27}. Otherwise it must describe the instance
+   *     initialization state as described above, depending on the frame type. This array must not
+   *     be modified.
+   * @throws IllegalStateException if a frame is visited just after another one, without any
+   *     instruction between the two (unless this frame is a Opcodes#F_SAME frame, in which case it
+   *     is silently ignored).
+   */
+  public void visitFrame(
+      final int type,
+      final int numLocal,
+      final Object[] local,
+      final int numStack,
+      final Object[] stack,
+      final String[] unsetFields) {
+    if (api < Opcodes.ASM10 && (numLocal & Opcodes.SOURCE_DEPRECATED) == 0) {
+      if (unsetFields != null) {
+        throw new UnsupportedOperationException("visitFrame with unset fields requires ASM10");
+      }
+      visitFrame(type, numLocal, local, numStack, stack);
+      return;
+    }
     if (mv != null) {
-      mv.visitFrame(type, numLocal, local, numStack, stack);
+      mv.visitFrame(type, numLocal & ~Opcodes.SOURCE_MASK, local, numStack, stack, unsetFields);
     }
   }
 
