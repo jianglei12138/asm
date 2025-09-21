@@ -99,6 +99,21 @@ final class SymbolTable {
   private ByteVector bootstrapMethods;
 
   /**
+   * The actual number of elements in {@link #strictInitFields}. These elements are stored from
+   * index 0 to strictInitFieldCount (excluded). The other array entries are {@literal null}.
+   */
+  private int strictInitFieldCount;
+
+  /**
+   * An ASM specific table used to temporarily store the name and descriptors of the non static
+   * {@link Opcodes#ACC_STRICT_INIT} fields. This table is used to compute stack map frames from
+   * scratch, and to compress stack map frames in {@link Opcodes#F_NEW} format. This array stores
+   * {@link Symbol#STRICT_INIT_FIELD_TAG} entries. The strict init field symbol at index {@code i}
+   * has its {@link Symbol#index} equal to {@code i} (and vice versa).
+   */
+  private Entry[] strictInitFields;
+
+  /**
    * The actual number of elements in {@link #typeTable}. These elements are stored from index 0 to
    * typeCount (excluded). The other array entries are empty.
    */
@@ -1162,6 +1177,74 @@ final class SymbolTable {
   }
 
   // -----------------------------------------------------------------------------------------------
+  // Strict init fields table management.
+  // -----------------------------------------------------------------------------------------------
+
+  /** Returns the number of fields in the strict init fields table. */
+  int getStrictInitFieldCount() {
+    return strictInitFieldCount;
+  }
+
+  /**
+   * Returns the strict init field whose index is given.
+   *
+   * @param fieldIndex a strict init field table index.
+   * @return the strict init field table element whose index is given.
+   */
+  Symbol getStrictInitField(final int fieldIndex) {
+    return strictInitFields[fieldIndex];
+  }
+
+  /**
+   * Returns the {@link Symbol} of the strict init field with the given name and descriptor.
+   *
+   * @param name the name of a strict init field.
+   * @param descriptor the descriptor of a strict init field.
+   * @return the {@link Symbol} of the strict init field with the given name and descriptor, or
+   *     {@literal null} if no such field was previously added with {@link #addStrictInitField}.
+   */
+  Symbol getStrictInitField(final String name, final String descriptor) {
+    int hashCode = hash(Symbol.STRICT_INIT_FIELD_TAG, name, descriptor);
+    Entry entry = get(hashCode);
+    while (entry != null) {
+      if (entry.tag == Symbol.STRICT_INIT_FIELD_TAG
+          && entry.hashCode == hashCode
+          && entry.name.equals(name)
+          && entry.value.equals(descriptor)) {
+        return entry;
+      }
+      entry = entry.next;
+    }
+    return null;
+  }
+
+  /**
+   * Adds a strict init field in the strict init field table of this symbol table. Does nothing if
+   * the table already contains this field.
+   *
+   * @param name the name of the strict init field to add.
+   * @param descriptor the descriptor of the strict init field to add.
+   */
+  void addStrictInitField(final String name, final String descriptor) {
+    if (getStrictInitField(name, descriptor) != null) {
+      return;
+    }
+    int hashCode = hash(Symbol.STRICT_INIT_FIELD_TAG, name, descriptor);
+    Entry entry =
+        new Entry(strictInitFieldCount, Symbol.STRICT_INIT_FIELD_TAG, name, descriptor, hashCode);
+    if (strictInitFields == null) {
+      strictInitFields = new Entry[16];
+    }
+    if (strictInitFieldCount == strictInitFields.length) {
+      Entry[] newStrictInitFields = new Entry[2 * strictInitFieldCount];
+      System.arraycopy(strictInitFields, 0, newStrictInitFields, 0, strictInitFieldCount);
+      strictInitFields = newStrictInitFields;
+    }
+    strictInitFields[strictInitFieldCount++] = entry;
+    put(entry);
+  }
+
+  // -----------------------------------------------------------------------------------------------
   // Type table entries management.
   // -----------------------------------------------------------------------------------------------
 
@@ -1301,8 +1384,8 @@ final class SymbolTable {
       typeTable = new Entry[16];
     }
     if (typeCount == typeTable.length) {
-      Entry[] newTypeTable = new Entry[2 * typeTable.length];
-      System.arraycopy(typeTable, 0, newTypeTable, 0, typeTable.length);
+      Entry[] newTypeTable = new Entry[2 * typeCount];
+      System.arraycopy(typeTable, 0, newTypeTable, 0, typeCount);
       typeTable = newTypeTable;
     }
     typeTable[typeCount++] = entry;
