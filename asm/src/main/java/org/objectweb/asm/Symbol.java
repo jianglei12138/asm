@@ -28,8 +28,8 @@
 package org.objectweb.asm;
 
 /**
- * An entry of the constant pool, of the BootstrapMethods attribute, or of the (ASM specific) type
- * table of a class.
+ * An entry of the constant pool, of the BootstrapMethods attribute, of the (ASM specific) strict
+ * init field table, or of the (ASM specific) type table of a class.
  *
  * @see <a href="https://docs.oracle.com/javase/specs/jvms/se9/html/jvms-4.html#jvms-4.4">JVMS
  *     4.4</a>
@@ -92,10 +92,18 @@ abstract class Symbol {
   /** The tag value of CONSTANT_Package_info JVMS structures. */
   static final int CONSTANT_PACKAGE_TAG = 20;
 
-  // Tag values for the BootstrapMethods attribute entries (ASM specific tag).
+  // Tag values for the BootstrapMethods attribute entries (ASM specific tags).
 
   /** The tag value of the BootstrapMethods attribute entries. */
   static final int BOOTSTRAP_METHOD_TAG = 64;
+
+  // Tag values for the strict init field table entries (ASM specific tags).
+
+  /**
+   * The tag value of entries containing the name and descriptor of non static {@link
+   * Opcodes#ACC_STRICT_INIT} fields.
+   */
+  static final int STRICT_INIT_FIELD_TAG = 65;
 
   // Tag values for the type table entries (ASM specific tags).
 
@@ -126,8 +134,9 @@ abstract class Symbol {
   // Instance fields.
 
   /**
-   * The index of this symbol in the constant pool, in the BootstrapMethods attribute, or in the
-   * (ASM specific) type table of a class (depending on the {@link #tag} value).
+   * The index of this symbol, either in the constant pool, in the BootstrapMethods attribute, in
+   * the (ASM specific) strict init field table, or in the (ASM specific) type table of a class
+   * (depending on the {@link #tag} value).
    */
   final int index;
 
@@ -148,8 +157,8 @@ abstract class Symbol {
    * The name of the class field or method corresponding to this symbol. Only used for {@link
    * #CONSTANT_FIELDREF_TAG}, {@link #CONSTANT_METHODREF_TAG}, {@link
    * #CONSTANT_INTERFACE_METHODREF_TAG}, {@link #CONSTANT_NAME_AND_TYPE_TAG}, {@link
-   * #CONSTANT_METHOD_HANDLE_TAG}, {@link #CONSTANT_DYNAMIC_TAG} and {@link
-   * #CONSTANT_INVOKE_DYNAMIC_TAG} symbols.
+   * #CONSTANT_METHOD_HANDLE_TAG}, {@link #CONSTANT_DYNAMIC_TAG}, {@link
+   * #CONSTANT_INVOKE_DYNAMIC_TAG}, and {@link #STRICT_INIT_FIELD_TAG} symbols.
    */
   final String name;
 
@@ -160,8 +169,8 @@ abstract class Symbol {
    *   <li>a field or method descriptor for {@link #CONSTANT_FIELDREF_TAG}, {@link
    *       #CONSTANT_METHODREF_TAG}, {@link #CONSTANT_INTERFACE_METHODREF_TAG}, {@link
    *       #CONSTANT_NAME_AND_TYPE_TAG}, {@link #CONSTANT_METHOD_HANDLE_TAG}, {@link
-   *       #CONSTANT_METHOD_TYPE_TAG}, {@link #CONSTANT_DYNAMIC_TAG} and {@link
-   *       #CONSTANT_INVOKE_DYNAMIC_TAG} symbols,
+   *       #CONSTANT_METHOD_TYPE_TAG}, {@link #CONSTANT_DYNAMIC_TAG}, {@link
+   *       #CONSTANT_INVOKE_DYNAMIC_TAG}, and {@link #STRICT_INIT_FIELD_TAG} symbols,
    *   <li>an arbitrary string for {@link #CONSTANT_UTF8_TAG} and {@link #CONSTANT_STRING_TAG}
    *       symbols,
    *   <li>an internal class name for {@link #CONSTANT_CLASS_TAG}, {@link #TYPE_TAG}, {@link
@@ -220,8 +229,9 @@ abstract class Symbol {
    * Constructs a new Symbol. This constructor can't be used directly because the Symbol class is
    * abstract. Instead, use the factory methods of the {@link SymbolTable} class.
    *
-   * @param index the symbol index in the constant pool, in the BootstrapMethods attribute, or in
-   *     the (ASM specific) type table of a class (depending on 'tag').
+   * @param index the symbol index, either in the constant pool, in the BootstrapMethods attribute,
+   *     in the (ASM specific) strict init field table, or in the (ASM specific) type table of a
+   *     class (depending on 'tag').
    * @param tag the symbol type. Must be one of the static tag values defined in this class.
    * @param owner The internal name of the symbol's owner class. Maybe {@literal null}.
    * @param name The name of the symbol's corresponding class field or method. Maybe {@literal

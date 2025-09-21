@@ -124,7 +124,7 @@ final class FieldWriter extends FieldVisitor {
       final String descriptor,
       final String signature,
       final Object constantValue) {
-    super(/* latest api = */ Opcodes.ASM9);
+    super(/* latest api = */ Opcodes.ASM10);
     this.symbolTable = symbolTable;
     this.accessFlags = access;
     this.nameIndex = symbolTable.addConstantUtf8(name);
@@ -134,6 +134,10 @@ final class FieldWriter extends FieldVisitor {
     }
     if (constantValue != null) {
       this.constantValueIndex = symbolTable.addConstant(constantValue).index;
+    }
+    if ((access & (Opcodes.ACC_STATIC | Opcodes.ACC_STRICT_INIT)) == Opcodes.ACC_STRICT_INIT
+        && symbolTable.getMajorVersion() >= Opcodes.V27) {
+      symbolTable.addStrictInitField(name, descriptor);
     }
   }
 
