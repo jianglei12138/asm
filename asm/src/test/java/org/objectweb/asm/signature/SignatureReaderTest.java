@@ -35,14 +35,14 @@ import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.test.AsmTest;
+import org.objectweb.asm.test.AsmTest2;
 
 /**
  * SignatureReader tests.
  *
  * @author Eric Bruneton
  */
-class SignatureReaderTest extends AsmTest {
+class SignatureReaderTest extends AsmTest2 {
 
   @ParameterizedTest
   @MethodSource({

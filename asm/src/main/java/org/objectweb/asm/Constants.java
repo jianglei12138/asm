@@ -82,6 +82,7 @@ final class Constants {
   // written in class files (because access flags are stored using 16 bits only).
 
   static final int ACC_CONSTRUCTOR = 0x40000; // method access flag.
+  static final int ACC_STRICT_INIT_CONSTRUCTOR = 0x80000; // method access flag.
 
   // ASM specific stack map frame types, used in {@link ClassVisitor#visitFrame}.
 

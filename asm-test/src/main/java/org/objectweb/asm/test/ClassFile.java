@@ -288,7 +288,7 @@ public class ClassFile {
     builder.add("magic: ", parser.u4());
     builder.add("minor_version: ", parser.u2());
     int majorVersion = parser.u2();
-    if (majorVersion > /* V15= */ 59) {
+    if (majorVersion > /* V27= */ 71) {
       throw new ClassFormatException("Unsupported class version");
     }
     builder.add("major_version: ", majorVersion);
@@ -1009,6 +1009,16 @@ public class ClassFile {
     int bytecodeOffset = -1;
     for (int i = 0; i < entryCount; ++i) {
       int frameType = parser.u1();
+      if (frameType == 246) {
+        int numberOfUnsetFields = builder.add("number_of_unset_fields: ", parser.u2());
+        SortedBuilder sortedBuilder = builder.addSortedBuilder();
+        for (int j = 0; j < numberOfUnsetFields; ++j) {
+          Builder unsetFieldBuilder = sortedBuilder.addBuilder("ignored");
+          unsetFieldBuilder.addCpInfo("unset_fieds: ", parser.u2());
+          unsetFieldBuilder.sortByContent();
+        }
+        frameType = parser.u1();
+      }
       if (frameType < 64) {
         int offsetDelta = frameType;
         bytecodeOffset += offsetDelta + 1;
