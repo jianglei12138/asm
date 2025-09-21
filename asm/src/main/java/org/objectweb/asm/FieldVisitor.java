@@ -64,7 +64,8 @@ public abstract class FieldVisitor {
    *     null.
    */
   protected FieldVisitor(final int api, final FieldVisitor fieldVisitor) {
-    if (api != Opcodes.ASM9
+    if (api != Opcodes.ASM10
+        && api != Opcodes.ASM9
         && api != Opcodes.ASM8
         && api != Opcodes.ASM7
         && api != Opcodes.ASM6

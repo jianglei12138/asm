@@ -118,6 +118,9 @@ public class ClassReader {
    */
   final byte[] classFileBuffer;
 
+  /** The ClassFile's major_version field. */
+  private final int majorVersion;
+
   /**
    * The offset in bytes, in {@link #classFileBuffer}, of each cp_info entry of the ClassFile's
    * constant_pool array, <i>plus one</i>. In other words, the offset of constant pool entry i is
@@ -195,7 +198,8 @@ public class ClassReader {
     this.b = classFileBuffer;
     // Check the class' major_version. This field is after the magic and minor_version fields, which
     // use 4 and 2 bytes respectively.
-    if (checkClassVersion && readShort(classFileOffset + 6) > Opcodes.V26) {
+    this.majorVersion = readShort(classFileOffset + 6);
+    if (checkClassVersion && majorVersion > Opcodes.V27) {
       throw new IllegalArgumentException(
           "Unsupported class file major version " + readShort(classFileOffset + 6));
     }
@@ -735,6 +739,9 @@ public class ClassReader {
 
     // Visit the fields and methods.
     int fieldsCount = readUnsignedShort(currentOffset);
+    if ((parsingOptions & (EXPAND_FRAMES | SKIP_FRAMES)) == EXPAND_FRAMES) {
+      context.strictInitFields = new String[2 * fieldsCount];
+    }
     currentOffset += 2;
     while (fieldsCount-- > 0) {
       currentOffset = readField(classVisitor, context, currentOffset);
@@ -1072,6 +1079,14 @@ public class ClassReader {
     String name = readUTF8(currentOffset + 2, charBuffer);
     String descriptor = readUTF8(currentOffset + 4, charBuffer);
     currentOffset += 6;
+    // Only the strict init *instance* fields are tracked in stack map frames.
+    if (context.strictInitFields != null
+        && (accessFlags & (Opcodes.ACC_STRICT_INIT | Opcodes.ACC_STATIC))
+            == Opcodes.ACC_STRICT_INIT) {
+      context.strictInitFields[2 * context.numStrictInitFields] = name;
+      context.strictInitFields[2 * context.numStrictInitFields + 1] = descriptor;
+      context.numStrictInitFields++;
+    }
 
     // Read the field attributes (the variables are ordered as in Section 4.7 of the JVMS).
     // Attribute offsets exclude the attribute_name_index and attribute_length fields.
@@ -2017,7 +2032,7 @@ public class ClassReader {
       // For this, MethodWriter needs to know maxLocals before the first instruction is visited. To
       // ensure this, we visit the implicit first frame here (passing only maxLocals - the rest is
       // computed in MethodWriter).
-      methodVisitor.visitFrame(Opcodes.F_NEW, maxLocals, null, 0, null);
+      methodVisitor.visitFrame(Opcodes.F_NEW, maxLocals, null, 0, null, null);
     }
 
     // Visit the bytecode instructions. First, introduce state variables for the incremental parsing
@@ -2069,14 +2084,16 @@ public class ClassReader {
                 context.currentFrameLocalCount,
                 context.currentFrameLocalTypes,
                 context.currentFrameStackCount,
-                context.currentFrameStackTypes);
+                context.currentFrameStackTypes,
+                context.currentFrameUnsetFields);
           } else {
             methodVisitor.visitFrame(
                 context.currentFrameType,
                 context.currentFrameLocalCountDelta,
                 context.currentFrameLocalTypes,
                 context.currentFrameStackCount,
-                context.currentFrameStackTypes);
+                context.currentFrameStackTypes,
+                context.currentFrameUnsetFieldsDelta);
           }
           // Since there is already a stack map frame for this bytecode offset, there is no need to
           // insert a new one.
@@ -2094,7 +2111,7 @@ public class ClassReader {
       // true during the previous iteration. The actual frame content is computed in MethodWriter.
       if (insertFrame) {
         if ((context.parsingOptions & EXPAND_FRAMES) != 0) {
-          methodVisitor.visitFrame(Constants.F_INSERT, 0, null, 0, null);
+          methodVisitor.visitFrame(Constants.F_INSERT, 0, null, 0, null, null);
         }
         insertFrame = false;
       }
@@ -3214,6 +3231,14 @@ public class ClassReader {
     if ((context.currentMethodAccessFlags & Opcodes.ACC_STATIC) == 0) {
       if ("<init>".equals(context.currentMethodName)) {
         locals[numLocal++] = Opcodes.UNINITIALIZED_THIS;
+        if (getSuperName() == null || majorVersion < Opcodes.V27) {
+          context.currentFrameUnsetFields = null;
+        } else {
+          // strictInitFields may contain null values at the end, but not currentFrameUnsetFields.
+          int length = 2 * context.numStrictInitFields;
+          context.currentFrameUnsetFields = new String[length];
+          System.arraycopy(context.strictInitFields, 0, context.currentFrameUnsetFields, 0, length);
+        }
       } else {
         locals[numLocal++] = readClass(header + 2, context.charBuffer);
       }
@@ -3299,6 +3324,19 @@ public class ClassReader {
       frameType = Frame.FULL_FRAME;
       context.currentFrameOffset = -1;
     }
+    String[] unsetFields = null;
+    if (frameType == Frame.EARLY_LARVAL) {
+      int numUnsetFields = readUnsignedShort(currentOffset);
+      currentOffset += 2;
+      unsetFields = new String[2 * numUnsetFields];
+      for (int i = 0; i < numUnsetFields; ++i) {
+        int nameAndTypeCpInfoOffset = cpInfoOffsets[readUnsignedShort(currentOffset)];
+        currentOffset += 2;
+        unsetFields[2 * i] = readUTF8(nameAndTypeCpInfoOffset, charBuffer);
+        unsetFields[2 * i + 1] = readUTF8(nameAndTypeCpInfoOffset + 2, charBuffer);
+      }
+      frameType = classFileBuffer[currentOffset++] & 0xFF;
+    }
     int offsetDelta;
     context.currentFrameLocalCountDelta = 0;
     if (frameType < Frame.SAME_LOCALS_1_STACK_ITEM_FRAME) {
@@ -3362,6 +3400,32 @@ public class ClassReader {
       }
     } else {
       throw new IllegalArgumentException();
+    }
+    context.currentFrameUnsetFieldsDelta = unsetFields;
+    if (expand && majorVersion >= Opcodes.V27) {
+      // Expands the unset fields from the compressed frame encoding. Section 4.7.4 of the JVMS
+      // states that "when the entry is a base_frame, [the unset fields are] inferred as follows:
+      // - if the frame does not have a local variable of type uninitializedThis, then the frame
+      // is in an unrestricted instance initialization state.
+      // - if the frame has a local variable of type uninitializedThis, then [...] the unset fields
+      // are the same as those of the previous frame, if it was in an early larval state, or the
+      // empty list otherwise."
+      if (unsetFields != null) {
+        context.currentFrameUnsetFields = unsetFields;
+      } else {
+        boolean hasUninitializedThis = false;
+        for (int i = 0; i < context.currentFrameLocalCount; ++i) {
+          if (Opcodes.UNINITIALIZED_THIS.equals(context.currentFrameLocalTypes[i])) {
+            hasUninitializedThis = true;
+            break;
+          }
+        }
+        if (!hasUninitializedThis) {
+          context.currentFrameUnsetFields = null;
+        } else if (context.currentFrameUnsetFields == null) {
+          context.currentFrameUnsetFields = new String[0];
+        }
+      }
     }
     context.currentFrameOffset += offsetDelta + 1;
     createLabel(context.currentFrameOffset, labels);

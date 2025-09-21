@@ -72,7 +72,8 @@ public abstract class SignatureVisitor {
    *     ASM}<i>x</i> values in {@link Opcodes}.
    */
   protected SignatureVisitor(final int api) {
-    if (api != Opcodes.ASM9
+    if (api != Opcodes.ASM10
+        && api != Opcodes.ASM9
         && api != Opcodes.ASM8
         && api != Opcodes.ASM7
         && api != Opcodes.ASM6

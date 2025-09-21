@@ -48,6 +48,17 @@ final class Context {
   /** The buffer used to read strings in the constant pool. */
   char[] charBuffer;
 
+  /** The number of fields in {@link #strictInitFields}. */
+  int numStrictInitFields;
+
+  /**
+   * The name and descriptor of the non static {@link Opcodes#ACC_STRICT_INIT} fields of the class.
+   * Computed only if {@link #parsingOptions} contains {@link ClassReader#EXPAND_FRAMES} and does
+   * not contain {@link ClassReader#SKIP_FRAMES}. This array may contain {@literal null} elements
+   * after the {@link #numStrictInitFields} names and descriptors.
+   */
+  String[] strictInitFields;
+
   // Information about the current method, i.e. the one read in the current (or latest) call
   // to {@link ClassReader#readMethod()}.
 
@@ -134,4 +145,18 @@ final class Context {
    * MethodVisitor#visitFrame}.
    */
   Object[] currentFrameStackTypes;
+
+  /**
+   * The name and descriptor of the unset {@link Opcodes#ACC_STRICT_INIT} instance fields in the
+   * current stack map frame. This field has the format described in {@link
+   * MethodVisitor#visitFrame} for the {@link Opcodes#F_NEW} frame type.
+   */
+  String[] currentFrameUnsetFields;
+
+  /**
+   * The name and descriptor of the unset {@link Opcodes#ACC_STRICT_INIT} instance fields in the
+   * current stack map frame, compared with those of the previous frame. This field has the format
+   * described in {@link MethodVisitor#visitFrame} for frame types other than {@link Opcodes#F_NEW}.
+   */
+  String[] currentFrameUnsetFieldsDelta;
 }

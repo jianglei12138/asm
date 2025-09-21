@@ -49,14 +49,14 @@ import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.objectweb.asm.test.AsmTest;
+import org.objectweb.asm.test.AsmTest2;
 
 /**
  * Unit tests for {@link ClassReader}.
  *
  * @author Eric Bruneton
  */
-class ClassReaderTest extends AsmTest implements Opcodes {
+class ClassReaderTest extends AsmTest2 implements Opcodes {
 
   @Test
   void testReadByte() throws IOException {
@@ -94,7 +94,7 @@ class ClassReaderTest extends AsmTest implements Opcodes {
     ClassReader thisClassReader = new ClassReader(getClass().getName());
     ClassReader objectClassReader = new ClassReader(Object.class.getName());
 
-    assertEquals(AsmTest.class.getName().replace('.', '/'), thisClassReader.getSuperName());
+    assertEquals(AsmTest2.class.getName().replace('.', '/'), thisClassReader.getSuperName());
     assertEquals(null, objectClassReader.getSuperName());
   }
 
@@ -331,7 +331,12 @@ class ClassReaderTest extends AsmTest implements Opcodes {
 
     Executable accept = () -> classReader.accept(classVisitor, ClassReader.SKIP_FRAMES);
 
-    if (classParameter.isMoreRecentThan(apiParameter)) {
+    // jdk27.SmallFrames and jdk27.LargeFrames contain structures which require ASM10, but only
+    // inside stack map frames code. Here we skip them, so these classes can be read with ASM9 or
+    // less.
+    if (classParameter.isMoreRecentThan(apiParameter)
+        && classParameter != PrecompiledClass.JDK27_SMALL_FRAMES
+        && classParameter != PrecompiledClass.JDK27_LARGE_FRAMES) {
       Exception exception = assertThrows(UnsupportedOperationException.class, accept);
       assertTrue(exception.getMessage().matches(UNSUPPORTED_OPERATION_MESSAGE_PATTERN));
     } else {
@@ -351,10 +356,12 @@ class ClassReaderTest extends AsmTest implements Opcodes {
 
     // jdk8.ArtificialStructures contains structures which require ASM5, but only inside the method
     // code. Here we skip the code, so this class can be read with ASM4. Likewise for
-    // jdk11.AllInstructions.
+    // jdk11.AllInstructions, jdk27.SmallFrames, and jdk27.LargeFrames.
     if (classParameter.isMoreRecentThan(apiParameter)
         && classParameter != PrecompiledClass.JDK8_ARTIFICIAL_STRUCTURES
-        && classParameter != PrecompiledClass.JDK11_ALL_INSTRUCTIONS) {
+        && classParameter != PrecompiledClass.JDK11_ALL_INSTRUCTIONS
+        && classParameter != PrecompiledClass.JDK27_SMALL_FRAMES
+        && classParameter != PrecompiledClass.JDK27_LARGE_FRAMES) {
       Exception exception = assertThrows(UnsupportedOperationException.class, accept);
       assertTrue(exception.getMessage().matches(UNSUPPORTED_OPERATION_MESSAGE_PATTERN));
     } else {
@@ -441,7 +448,7 @@ class ClassReaderTest extends AsmTest implements Opcodes {
     ClassReader classReader = new ClassReader(invalidClass.getBytes());
 
     Executable accept =
-        () -> classReader.accept(new EmptyClassVisitor(/* latest */ Opcodes.ASM10_EXPERIMENTAL), 0);
+        () -> classReader.accept(new EmptyClassVisitor(/* latest */ Opcodes.ASM10), 0);
 
     if (invalidClass == InvalidClass.INVALID_CONSTANT_POOL_INDEX
         || invalidClass == InvalidClass.INVALID_CONSTANT_POOL_REFERENCE
@@ -576,7 +583,7 @@ class ClassReaderTest extends AsmTest implements Opcodes {
     ClassReader classReader = new ClassReader(PrecompiledClass.JDK5_LOCAL_CLASS.getBytes());
     AtomicInteger parameterIndex = new AtomicInteger(-1);
     ClassVisitor readParameterIndexVisitor =
-        new ClassVisitor(/* latest */ Opcodes.ASM10_EXPERIMENTAL) {
+        new ClassVisitor(/* latest */ Opcodes.ASM10) {
           @Override
           public MethodVisitor visitMethod(
               final int access,
@@ -611,7 +618,7 @@ class ClassReaderTest extends AsmTest implements Opcodes {
     ClassReader classReader = new ClassReader(classFile);
     AtomicInteger classVersion = new AtomicInteger(0);
     ClassVisitor readVersionVisitor =
-        new ClassVisitor(/* latest */ Opcodes.ASM10_EXPERIMENTAL) {
+        new ClassVisitor(/* latest */ Opcodes.ASM10) {
           @Override
           public void visit(
               final int version,

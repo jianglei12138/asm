@@ -66,7 +66,8 @@ public abstract class RecordComponentVisitor {
    */
   protected RecordComponentVisitor(
       final int api, final RecordComponentVisitor recordComponentVisitor) {
-    if (api != Opcodes.ASM9
+    if (api != Opcodes.ASM10
+        && api != Opcodes.ASM9
         && api != Opcodes.ASM8
         && api != Opcodes.ASM7
         && api != Opcodes.ASM6
