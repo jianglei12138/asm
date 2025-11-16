@@ -165,7 +165,7 @@ class ClassWriterFlagsTest {
       final Label label = new Label();
       mvisitor.visitJumpInsn(Opcodes.GOTO, label);
       mvisitor.visitLabel(label);
-      mvisitor.visitFrame(Opcodes.F_NEW, 0, null, 1, new Object[] {Opcodes.LONG});
+      mvisitor.visitFrame(Opcodes.F_NEW, 0, null, 1, new Object[] {Opcodes.LONG}, null);
       mvisitor.visitInsn(Opcodes.ACONST_NULL);
       mvisitor.visitInsn(Opcodes.RETURN);
       mvisitor.visitMaxs(1, 0);

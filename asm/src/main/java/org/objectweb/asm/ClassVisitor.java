@@ -33,7 +33,8 @@ package org.objectweb.asm;
  * visitOuterClass} ] ( {@code visitAnnotation} | {@code visitTypeAnnotation} | {@code
  * visitAttribute} )* ( {@code visitNestMember} | [ {@code * visitPermittedSubclass} ] | {@code
  * visitInnerClass} | {@code visitRecordComponent} | {@code visitField} | {@code visitMethod} )*
- * {@code visitEnd}.
+ * {@code visitEnd}. In addition, all the non static {@link Opcodes#ACC_STRICT_INIT} fields must be
+ * visited before the constructors.
  *
  * @author Eric Bruneton
  */

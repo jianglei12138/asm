@@ -140,9 +140,9 @@ class MethodVisitorTest extends AsmTest2 {
     MethodVisitor methodVisitor =
         classWriter.visitMethod(Opcodes.ACC_STATIC, "m", "()V", null, null);
     methodVisitor.visitCode();
-    methodVisitor.visitFrame(Opcodes.F_SAME, 0, null, 0, null);
+    methodVisitor.visitFrame(Opcodes.F_SAME, 0, null, 0, null, null);
 
-    Executable visitFrame = () -> methodVisitor.visitFrame(Opcodes.F_SAME, 0, null, 0, null);
+    Executable visitFrame = () -> methodVisitor.visitFrame(Opcodes.F_SAME, 0, null, 0, null, null);
 
     assertDoesNotThrow(visitFrame);
   }
@@ -154,11 +154,12 @@ class MethodVisitorTest extends AsmTest2 {
     MethodVisitor methodVisitor =
         classWriter.visitMethod(Opcodes.ACC_STATIC, "m", "()V", null, null);
     methodVisitor.visitCode();
-    methodVisitor.visitFrame(Opcodes.F_SAME, 0, null, 0, null);
+    methodVisitor.visitFrame(Opcodes.F_SAME, 0, null, 0, null, null);
 
     Executable visitFrame =
         () ->
-            methodVisitor.visitFrame(Opcodes.F_APPEND, 1, new Object[] {Opcodes.INTEGER}, 0, null);
+            methodVisitor.visitFrame(
+                Opcodes.F_APPEND, 1, new Object[] {Opcodes.INTEGER}, 0, null, null);
 
     assertThrows(IllegalStateException.class, visitFrame);
   }
@@ -171,7 +172,7 @@ class MethodVisitorTest extends AsmTest2 {
         new ClassWriter(0).visitMethod(Opcodes.ACC_STATIC, "m", "()V", null, null);
     methodVisitor.visitCode();
 
-    Executable visitFrame = () -> methodVisitor.visitFrame(Opcodes.F_SAME, 0, null, 0, null);
+    Executable visitFrame = () -> methodVisitor.visitFrame(Opcodes.F_SAME, 0, null, 0, null, null);
 
     Exception exception = assertThrows(IllegalArgumentException.class, visitFrame);
     assertTrue(exception.getMessage().contains("versions V1_5 or less must use F_NEW frames."));

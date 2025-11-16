@@ -694,8 +694,6 @@ class ClassWriterTest extends AsmTest2 {
   void testReadAndWrite_computeFrames(
       final PrecompiledClass classParameter, final Api apiParameter) {
     assumeFalse(hasJsrOrRetInstructions(classParameter));
-    // TODO: remove this. For now compute frames does not work with unset fields.
-    assumeFalse(classParameter.isMoreRecentThan(Api.ASM9));
     byte[] classFile = classParameter.getBytes();
     ClassReader classReader = new ClassReader(classFile);
     ClassWriter classWriter = new ClassWriter(ClassWriter.COMPUTE_FRAMES);
@@ -749,8 +747,6 @@ class ClassWriterTest extends AsmTest2 {
   void testReadAndWrite_skipAndComputeFrames(
       final PrecompiledClass classParameter, final Api apiParameter) {
     assumeFalse(hasJsrOrRetInstructions(classParameter));
-    // TODO: remove this. For now compute frames does not work with unset fields.
-    assumeFalse(classParameter.isMoreRecentThan(Api.ASM9));
     byte[] classFile = classParameter.getBytes();
     ClassReader classReader = new ClassReader(classFile);
     ClassWriter classWriter = new ClassWriter(ClassWriter.COMPUTE_FRAMES);

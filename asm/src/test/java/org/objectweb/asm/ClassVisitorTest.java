@@ -259,7 +259,7 @@ class ClassVisitorTest extends AsmTest2 {
     ClassReader classReader = new ClassReader(classFile);
     ClassWriter classWriter = new ClassWriter(0);
     ClassVisitor classVisitor =
-        new ClassVisitor(/* latest */ Opcodes.ASM10_EXPERIMENTAL, classWriter) {
+        new ClassVisitor(/* latest */ Opcodes.ASM10, classWriter) {
 
           @Override
           public ModuleVisitor visitModule(
@@ -463,7 +463,7 @@ class ClassVisitorTest extends AsmTest2 {
   private static class ChangeExceptionAdapter extends ClassVisitor {
 
     ChangeExceptionAdapter(final ClassVisitor classVisitor) {
-      super(/* latest */ Opcodes.ASM10_EXPERIMENTAL, classVisitor);
+      super(/* latest */ Opcodes.ASM10, classVisitor);
     }
 
     @Override
@@ -485,7 +485,7 @@ class ClassVisitorTest extends AsmTest2 {
     private final int newVersion;
 
     ChangeVersionAdapter(final ClassVisitor classVisitor, final int newVersion) {
-      super(/* latest */ Opcodes.ASM10_EXPERIMENTAL, classVisitor);
+      super(/* latest */ Opcodes.ASM10, classVisitor);
       this.newVersion = newVersion;
     }
 
@@ -506,7 +506,7 @@ class ClassVisitorTest extends AsmTest2 {
     private final int accessFlags;
 
     ChangeAccessAdapter(final ClassVisitor classVisitor, final int accessFlags) {
-      super(/* latest */ Opcodes.ASM10_EXPERIMENTAL, classVisitor);
+      super(/* latest */ Opcodes.ASM10, classVisitor);
       this.accessFlags = accessFlags;
     }
 
@@ -527,7 +527,7 @@ class ClassVisitorTest extends AsmTest2 {
     private final boolean visibilityValue;
 
     RemoveAnnotationAdapter(final ClassVisitor classVisitor, final boolean visibilityValue) {
-      super(/* latest */ Opcodes.ASM10_EXPERIMENTAL, classVisitor);
+      super(/* latest */ Opcodes.ASM10, classVisitor);
       this.visibilityValue = visibilityValue;
     }
 
@@ -668,7 +668,7 @@ class ClassVisitorTest extends AsmTest2 {
   private static class AddParameterAdapter extends ClassVisitor {
 
     public AddParameterAdapter(final ClassVisitor classVisitor) {
-      super(/* latest */ Opcodes.ASM10_EXPERIMENTAL, classVisitor);
+      super(/* latest */ Opcodes.ASM10, classVisitor);
     }
 
     @Override
