@@ -51,7 +51,7 @@ public class FieldRemapper extends FieldVisitor {
    * @param remapper the remapper to use to remap the types in the visited field.
    */
   public FieldRemapper(final FieldVisitor fieldVisitor, final Remapper remapper) {
-    this(/* latest api = */ Opcodes.ASM9, fieldVisitor, remapper);
+    this(/* latest api = */ Opcodes.ASM10, fieldVisitor, remapper);
   }
 
   /**

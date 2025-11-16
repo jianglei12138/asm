@@ -71,7 +71,7 @@ public class AnnotationRemapper extends AnnotationVisitor {
    */
   public AnnotationRemapper(
       final String descriptor, final AnnotationVisitor annotationVisitor, final Remapper remapper) {
-    this(/* latest api = */ Opcodes.ASM9, descriptor, annotationVisitor, remapper);
+    this(/* latest api = */ Opcodes.ASM10, descriptor, annotationVisitor, remapper);
   }
 
   /**

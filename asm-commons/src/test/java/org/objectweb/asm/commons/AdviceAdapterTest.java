@@ -50,7 +50,7 @@ import org.objectweb.asm.Label;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
-import org.objectweb.asm.test.AsmTest;
+import org.objectweb.asm.test.AsmTest2;
 import org.objectweb.asm.test.ClassFile;
 import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.InsnList;
@@ -63,7 +63,7 @@ import org.objectweb.asm.tree.MethodNode;
  *
  * @author Eric Bruneton
  */
-class AdviceAdapterTest extends AsmTest {
+class AdviceAdapterTest extends AsmTest2 {
 
   @Test
   void testAllMethods_invalidConstructor() {
@@ -662,8 +662,8 @@ class AdviceAdapterTest extends AsmTest {
     MethodNode outputMethod = new MethodNode(Opcodes.ACC_PUBLIC, "<init>", "(I)V", null, null);
     AdviceAdapter adviceAdapter =
         new AdviceAdapter(
-            /* latest */ Opcodes.ASM10_EXPERIMENTAL,
-            new MethodVisitor(/* latest */ Opcodes.ASM10_EXPERIMENTAL, outputMethod) {},
+            /* latest */ Opcodes.ASM10,
+            new MethodVisitor(/* latest */ Opcodes.ASM10, outputMethod) {},
             Opcodes.ACC_PUBLIC,
             "<init>",
             "()V") {
@@ -721,12 +721,7 @@ class AdviceAdapterTest extends AsmTest {
   private static class BasicAdviceAdapter extends AdviceAdapter {
 
     BasicAdviceAdapter(final MethodVisitor methodVisitor) {
-      super(
-          /* latest */ Opcodes.ASM10_EXPERIMENTAL,
-          methodVisitor,
-          Opcodes.ACC_PUBLIC,
-          "<init>",
-          "(I)V");
+      super(/* latest */ Opcodes.ASM10, methodVisitor, Opcodes.ACC_PUBLIC, "<init>", "(I)V");
     }
 
     @Override

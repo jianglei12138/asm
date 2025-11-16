@@ -100,7 +100,7 @@ public class JSRInlinerAdapter extends MethodNode implements Opcodes {
       final String signature,
       final String[] exceptions) {
     this(
-        /* latest api = */ Opcodes.ASM9,
+        /* latest api = */ Opcodes.ASM10,
         methodVisitor,
         access,
         name,

@@ -42,18 +42,37 @@ import org.objectweb.asm.TypePath;
  */
 public class MethodRemapper extends MethodVisitor {
 
-  /** The remapper used to remap the types in the visited field. */
+  /** The internal name of the visited method's owner class. */
+  protected final String owner;
+
+  /** The remapper used to remap the types in the visited method. */
   protected final Remapper remapper;
 
   /**
    * Constructs a new {@link MethodRemapper}. <i>Subclasses must not use this constructor</i>.
-   * Instead, they must use the {@link #MethodRemapper(int,MethodVisitor,Remapper)} version.
+   * Instead, they must use the {@link #MethodRemapper(int, MethodVisitor, Remapper)} version.
    *
    * @param methodVisitor the method visitor this remapper must delegate to.
    * @param remapper the remapper to use to remap the types in the visited method.
+   * @deprecated use {@link #MethodRemapper(String, MethodVisitor, Remapper)} instead.
    */
+  @Deprecated
   public MethodRemapper(final MethodVisitor methodVisitor, final Remapper remapper) {
-    this(/* latest api = */ Opcodes.ASM9, methodVisitor, remapper);
+    this(null, methodVisitor, remapper);
+  }
+
+  /**
+   * Constructs a new {@link MethodRemapper}. <i>Subclasses must not use this constructor</i>.
+   * Instead, they must use the {@link #MethodRemapper(int, String, MethodVisitor, Remapper)}
+   * version.
+   *
+   * @param owner the internal name of the visited method's owner class
+   * @param methodVisitor the method visitor this remapper must delegate to.
+   * @param remapper the remapper to use to remap the types in the visited method.
+   */
+  public MethodRemapper(
+      final String owner, final MethodVisitor methodVisitor, final Remapper remapper) {
+    this(/* latest api = */ Opcodes.ASM10, owner, methodVisitor, remapper);
   }
 
   /**
@@ -63,10 +82,30 @@ public class MethodRemapper extends MethodVisitor {
    *     ASM}<i>x</i> values in {@link Opcodes}.
    * @param methodVisitor the method visitor this remapper must delegate to.
    * @param remapper the remapper to use to remap the types in the visited method.
+   * @deprecated use {@link #MethodRemapper(int, String, MethodVisitor, Remapper)} instead.
    */
+  @Deprecated
   protected MethodRemapper(
       final int api, final MethodVisitor methodVisitor, final Remapper remapper) {
+    this(api, null, methodVisitor, remapper);
+  }
+
+  /**
+   * Constructs a new {@link MethodRemapper}.
+   *
+   * @param api the ASM API version supported by this remapper. Must be one of the {@code
+   *     ASM}<i>x</i> values in {@link Opcodes}.
+   * @param owner the internal name of the visited method's owner class
+   * @param methodVisitor the method visitor this remapper must delegate to.
+   * @param remapper the remapper to use to remap the types in the visited method.
+   */
+  protected MethodRemapper(
+      final int api,
+      final String owner,
+      final MethodVisitor methodVisitor,
+      final Remapper remapper) {
     super(api, methodVisitor);
+    this.owner = owner;
     this.remapper = remapper;
   }
 
@@ -110,16 +149,25 @@ public class MethodRemapper extends MethodVisitor {
   @Override
   public void visitFrame(
       final int type,
-      final int numLocal,
+      final int numLocalAndSource,
       final Object[] local,
       final int numStack,
-      final Object[] stack) {
+      final Object[] stack,
+      final String[] unsetFields) {
+    if (api < Opcodes.ASM10 && (numLocalAndSource & Opcodes.SOURCE_DEPRECATED) == 0) {
+      // Redirect the call to the deprecated version of this method.
+      super.visitFrame(type, numLocalAndSource, local, numStack, stack, unsetFields);
+      return;
+    }
+    int numLocal = numLocalAndSource & ~Opcodes.SOURCE_MASK;
+
     super.visitFrame(
         type,
-        numLocal,
+        numLocalAndSource,
         remapFrameTypes(numLocal, local),
         numStack,
-        remapFrameTypes(numStack, stack));
+        remapFrameTypes(numStack, stack),
+        remapUnsetFields(unsetFields));
   }
 
   private Object[] remapFrameTypes(final int numTypes, final Object[] frameTypes) {
@@ -137,6 +185,21 @@ public class MethodRemapper extends MethodVisitor {
       }
     }
     return remappedFrameTypes == null ? frameTypes : remappedFrameTypes;
+  }
+
+  private String[] remapUnsetFields(final String[] unsetFields) {
+    if (unsetFields == null || unsetFields.length == 0) {
+      return unsetFields;
+    }
+    String[] remappedUnsetFields = new String[unsetFields.length];
+    for (int i = 0; i < unsetFields.length; ++i) {
+      if (i % 2 == 0) {
+        remappedUnsetFields[i] = remapper.mapFieldName(owner, unsetFields[i], unsetFields[i + 1]);
+      } else {
+        remappedUnsetFields[i] = remapper.mapDesc(unsetFields[i]);
+      }
+    }
+    return remappedUnsetFields;
   }
 
   @Override

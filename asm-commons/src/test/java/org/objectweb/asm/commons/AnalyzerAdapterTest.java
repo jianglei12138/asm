@@ -33,6 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
@@ -41,35 +42,37 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.FieldVisitor;
 import org.objectweb.asm.Handle;
 import org.objectweb.asm.Label;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.test.AsmTest;
+import org.objectweb.asm.test.AsmTest2;
 import org.objectweb.asm.test.ClassFile;
+import org.objectweb.asm.tree.NameAndType;
 
 /**
  * Unit tests for {@link AnalyzerAdapter}.
  *
  * @author Eric Bruneton
  */
-class AnalyzerAdapterTest extends AsmTest {
+class AnalyzerAdapterTest extends AsmTest2 {
 
   @Test
   void testConstructor() {
     assertDoesNotThrow(
-        () -> new AnalyzerAdapter("pkg/Class", Opcodes.ACC_PUBLIC, "name", "()V", null));
+        () -> new AnalyzerAdapter("pkg/Class", null, Opcodes.ACC_PUBLIC, "name", "()V", null));
     assertThrows(
         IllegalStateException.class,
-        () -> new AnalyzerAdapter("pkg/Class", Opcodes.ACC_PUBLIC, "name", "()V", null) {});
+        () -> new AnalyzerAdapter("pkg/Class", null, Opcodes.ACC_PUBLIC, "name", "()V", null) {});
   }
 
   @Test
   void testVisitFrame_emptyFrame() {
     AnalyzerAdapter analyzerAdapter =
-        new AnalyzerAdapter("pkg/Class", Opcodes.ACC_PUBLIC, "name", "()V", null);
+        new AnalyzerAdapter("pkg/Class", null, Opcodes.ACC_PUBLIC, "name", "()V", null);
 
-    Executable visitFrame = () -> analyzerAdapter.visitFrame(Opcodes.F_NEW, 0, null, 0, null);
+    Executable visitFrame = () -> analyzerAdapter.visitFrame(Opcodes.F_NEW, 0, null, 0, null, null);
 
     assertDoesNotThrow(visitFrame);
   }
@@ -77,9 +80,10 @@ class AnalyzerAdapterTest extends AsmTest {
   @Test
   void testVisitFrame_invalidFrameType() {
     AnalyzerAdapter analyzerAdapter =
-        new AnalyzerAdapter("pkg/Class", Opcodes.ACC_PUBLIC, "name", "()V", null);
+        new AnalyzerAdapter("pkg/Class", null, Opcodes.ACC_PUBLIC, "name", "()V", null);
 
-    Executable visitFrame = () -> analyzerAdapter.visitFrame(Opcodes.F_FULL, 0, null, 0, null);
+    Executable visitFrame =
+        () -> analyzerAdapter.visitFrame(Opcodes.F_FULL, 0, null, 0, null, null);
 
     Exception exception = assertThrows(IllegalArgumentException.class, visitFrame);
     assertEquals(
@@ -130,9 +134,26 @@ class AnalyzerAdapterTest extends AsmTest {
   static class ClassAnalyzerAdapter extends ClassVisitor {
 
     private String owner;
+    private HashSet<NameAndType> strictInitFields;
 
     ClassAnalyzerAdapter(final int api, final ClassVisitor classVisitor) {
       super(api, classVisitor);
+    }
+
+    @Override
+    public FieldVisitor visitField(
+        final int access,
+        final String name,
+        final String descriptor,
+        final String signature,
+        final Object value) {
+      if ((access & Opcodes.ACC_STRICT_INIT) != 0) {
+        if (strictInitFields == null) {
+          strictInitFields = new HashSet<>();
+        }
+        strictInitFields.add(new NameAndType(name, descriptor));
+      }
+      return super.visitField(access, name, descriptor, signature, value);
     }
 
     @Override
@@ -158,7 +179,7 @@ class AnalyzerAdapterTest extends AsmTest {
           super.visitMethod(access, name, descriptor, signature, exceptions);
       AnalyzedFramesInserter inserter = new AnalyzedFramesInserter(methodVisitor);
       AnalyzerAdapter analyzerAdapter =
-          new AnalyzerAdapter(api, owner, access, name, descriptor, inserter) {
+          new AnalyzerAdapter(api, owner, strictInitFields, access, name, descriptor, inserter) {
 
             @Override
             public void visitMaxs(final int maxStack, final int maxLocals) {
@@ -181,7 +202,7 @@ class AnalyzerAdapterTest extends AsmTest {
     private boolean hasOriginalFrame;
 
     AnalyzedFramesInserter(final MethodVisitor methodVisitor) {
-      super(/* latest */ Opcodes.ASM10_EXPERIMENTAL, methodVisitor);
+      super(/* latest */ Opcodes.ASM10, methodVisitor);
     }
 
     void setAnalyzerAdapter(final AnalyzerAdapter analyzerAdapter) {
@@ -194,8 +215,9 @@ class AnalyzerAdapterTest extends AsmTest {
         final int numLocal,
         final Object[] local,
         final int numStack,
-        final Object[] stack) {
-      super.visitFrame(type, numLocal, local, numStack, stack);
+        final Object[] stack,
+        final String[] unsetFields) {
+      super.visitFrame(type, numLocal, local, numStack, stack, unsetFields);
       hasOriginalFrame = true;
     }
 
@@ -206,7 +228,12 @@ class AnalyzerAdapterTest extends AsmTest {
           ArrayList<Object> local = toFrameTypes(analyzerAdapter.locals);
           ArrayList<Object> stack = toFrameTypes(analyzerAdapter.stack);
           super.visitFrame(
-              Opcodes.F_NEW, local.size(), local.toArray(), stack.size(), stack.toArray());
+              Opcodes.F_NEW,
+              local.size(),
+              local.toArray(),
+              stack.size(),
+              stack.toArray(),
+              getUnsetFields());
         }
       }
       hasOriginalFrame = false;
@@ -228,6 +255,21 @@ class AnalyzerAdapterTest extends AsmTest {
         frameTypes.add(value);
       }
       return frameTypes;
+    }
+
+    /** Converts the unset fields from the AnalyzerAdapter to the format used in visitFrame. */
+    private String[] getUnsetFields() {
+      if (analyzerAdapter.unsetFields == null
+          || !analyzerAdapter.locals.contains(Opcodes.UNINITIALIZED_THIS)) {
+        return null;
+      }
+      String[] unsetFields = new String[analyzerAdapter.unsetFields.size() * 2];
+      int index = 0;
+      for (NameAndType unsetField : analyzerAdapter.unsetFields) {
+        unsetFields[index++] = unsetField.name;
+        unsetFields[index++] = unsetField.descriptor;
+      }
+      return unsetFields;
     }
 
     @Override

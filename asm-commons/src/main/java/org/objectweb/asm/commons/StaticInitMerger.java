@@ -61,7 +61,7 @@ public class StaticInitMerger extends ClassVisitor {
    *     null.
    */
   public StaticInitMerger(final String prefix, final ClassVisitor classVisitor) {
-    this(/* latest api = */ Opcodes.ASM9, prefix, classVisitor);
+    this(/* latest api = */ Opcodes.ASM10, prefix, classVisitor);
   }
 
   /**

@@ -81,7 +81,7 @@ public class LocalVariablesSorter extends MethodVisitor {
    */
   public LocalVariablesSorter(
       final int access, final String descriptor, final MethodVisitor methodVisitor) {
-    this(/* latest api = */ Opcodes.ASM9, access, descriptor, methodVisitor);
+    this(/* latest api = */ Opcodes.ASM10, access, descriptor, methodVisitor);
     if (getClass() != LocalVariablesSorter.class) {
       throw new IllegalStateException();
     }
@@ -180,14 +180,22 @@ public class LocalVariablesSorter extends MethodVisitor {
   @Override
   public void visitFrame(
       final int type,
-      final int numLocal,
+      final int numLocalAndSource,
       final Object[] local,
       final int numStack,
-      final Object[] stack) {
+      final Object[] stack,
+      final String[] unsetFields) {
     if (type != Opcodes.F_NEW) { // Uncompressed frame.
       throw new IllegalArgumentException(
           "LocalVariablesSorter only accepts expanded frames (see ClassReader.EXPAND_FRAMES)");
     }
+    if (api < Opcodes.ASM10 && (numLocalAndSource & Opcodes.SOURCE_DEPRECATED) == 0) {
+      // Redirect the call to the deprecated version of this method.
+      super.visitFrame(type, numLocalAndSource, local, numStack, stack, unsetFields);
+      return;
+    }
+    final int source = numLocalAndSource & Opcodes.SOURCE_MASK;
+    final int numLocal = numLocalAndSource & ~Opcodes.SOURCE_MASK;
 
     // Create a copy of remappedLocals.
     Object[] oldRemappedLocals = new Object[remappedLocalTypes.length];
@@ -234,7 +242,8 @@ public class LocalVariablesSorter extends MethodVisitor {
     }
 
     // Visit the remapped frame.
-    super.visitFrame(type, remappedNumLocal, remappedLocalTypes, numStack, stack);
+    super.visitFrame(
+        type, remappedNumLocal | source, remappedLocalTypes, numStack, stack, unsetFields);
 
     // Restore the original value of 'remappedLocals'.
     remappedLocalTypes = oldRemappedLocals;

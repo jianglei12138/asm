@@ -29,14 +29,17 @@ package org.objectweb.asm.commons;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.objectweb.asm.ConstantDynamic;
 import org.objectweb.asm.Handle;
 import org.objectweb.asm.Label;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
+import org.objectweb.asm.tree.NameAndType;
 
 /**
  * A {@link MethodVisitor} that keeps track of stack map frame changes between {@link
@@ -90,6 +93,14 @@ public class AnalyzerAdapter extends MethodVisitor {
    */
   public Map<Object, Object> uninitializedTypes;
 
+  /**
+   * The name and descriptor of the non static {@link Opcodes#ACC_STRICT_INIT} fields which might
+   * not have been set when execution reaches the current execution frame. This field is {@literal
+   * null} if a {@literal null} set of such fields is passed to the constructor. It is useful only
+   * when visiting constructors.
+   */
+  public Set<NameAndType> unsetFields;
+
   /** The maximum stack size of this method. */
   private int maxStack;
 
@@ -111,14 +122,49 @@ public class AnalyzerAdapter extends MethodVisitor {
    * @param methodVisitor the method visitor to which this adapter delegates calls. May be {@literal
    *     null}.
    * @throws IllegalStateException If a subclass calls this constructor.
+   * @deprecated use {@link #AnalyzerAdapter(String, Set, int, String, String, MethodVisitor)}
+   *     instead.
    */
+  @Deprecated
   public AnalyzerAdapter(
       final String owner,
       final int access,
       final String name,
       final String descriptor,
       final MethodVisitor methodVisitor) {
-    this(/* latest api = */ Opcodes.ASM9, owner, access, name, descriptor, methodVisitor);
+    this(owner, null, access, name, descriptor, methodVisitor);
+  }
+
+  /**
+   * Constructs a new {@link AnalyzerAdapter}. <i>Subclasses must not use this constructor</i>.
+   * Instead, they must use the {@link #AnalyzerAdapter(int, String, int, String, String,
+   * MethodVisitor)} version.
+   *
+   * @param owner the owner's class name.
+   * @param strictInitFields the name and descriptor of the non-static {@link
+   *     Opcodes#ACC_STRICT_INIT} fields of the owner class. Maybe {@literal null}.
+   * @param access the method's access flags (see {@link Opcodes}).
+   * @param name the method's name.
+   * @param descriptor the method's descriptor (see {@link Type}).
+   * @param methodVisitor the method visitor to which this adapter delegates calls. May be {@literal
+   *     null}.
+   * @throws IllegalStateException If a subclass calls this constructor.
+   */
+  public AnalyzerAdapter(
+      final String owner,
+      final Set<NameAndType> strictInitFields,
+      final int access,
+      final String name,
+      final String descriptor,
+      final MethodVisitor methodVisitor) {
+    this(
+        /* latest api = */ Opcodes.ASM10,
+        owner,
+        strictInitFields,
+        access,
+        name,
+        descriptor,
+        methodVisitor);
     if (getClass() != AnalyzerAdapter.class) {
       throw new IllegalStateException();
     }
@@ -135,7 +181,10 @@ public class AnalyzerAdapter extends MethodVisitor {
    * @param descriptor the method's descriptor (see {@link Type}).
    * @param methodVisitor the method visitor to which this adapter delegates calls. May be {@literal
    *     null}.
+   * @deprecated use {@link #AnalyzerAdapter(String, Set, int, String, String, MethodVisitor)}
+   *     instead.
    */
+  @Deprecated
   protected AnalyzerAdapter(
       final int api,
       final String owner,
@@ -143,8 +192,34 @@ public class AnalyzerAdapter extends MethodVisitor {
       final String name,
       final String descriptor,
       final MethodVisitor methodVisitor) {
+    this(api, owner, null, access, name, descriptor, methodVisitor);
+  }
+
+  /**
+   * Constructs a new {@link AnalyzerAdapter}.
+   *
+   * @param api the ASM API version implemented by this visitor. Must be one of the {@code
+   *     ASM}<i>x</i> values in {@link Opcodes}.
+   * @param owner the owner's class name.
+   * @param strictInitFields the name and descriptor of the non static {@link
+   *     Opcodes#ACC_STRICT_INIT} fields of the owner class. Maybe {@literal null}.
+   * @param access the method's access flags (see {@link Opcodes}).
+   * @param name the method's name.
+   * @param descriptor the method's descriptor (see {@link Type}).
+   * @param methodVisitor the method visitor to which this adapter delegates calls. May be {@literal
+   *     null}.
+   */
+  protected AnalyzerAdapter(
+      final int api,
+      final String owner,
+      final Set<NameAndType> strictInitFields,
+      final int access,
+      final String name,
+      final String descriptor,
+      final MethodVisitor methodVisitor) {
     super(api, methodVisitor);
     this.owner = owner;
+    this.unsetFields = strictInitFields == null ? null : new HashSet<>(strictInitFields);
     locals = new ArrayList<>();
     stack = new ArrayList<>();
     uninitializedTypes = new HashMap<>();
@@ -192,16 +267,23 @@ public class AnalyzerAdapter extends MethodVisitor {
   @Override
   public void visitFrame(
       final int type,
-      final int numLocal,
+      final int numLocalAndSource,
       final Object[] local,
       final int numStack,
-      final Object[] stack) {
+      final Object[] stack,
+      final String[] unsetFields) {
     if (type != Opcodes.F_NEW) { // Uncompressed frame.
       throw new IllegalArgumentException(
           "AnalyzerAdapter only accepts expanded frames (see ClassReader.EXPAND_FRAMES)");
     }
 
-    super.visitFrame(type, numLocal, local, numStack, stack);
+    if (api < Opcodes.ASM10 && (numLocalAndSource & Opcodes.SOURCE_DEPRECATED) == 0) {
+      // Redirect the call to the deprecated version of this method.
+      super.visitFrame(type, numLocalAndSource, local, numStack, stack, unsetFields);
+      return;
+    }
+    super.visitFrame(type, numLocalAndSource, local, numStack, stack, unsetFields);
+    int numLocal = numLocalAndSource & ~Opcodes.SOURCE_MASK;
 
     if (this.locals != null) {
       this.locals.clear();
@@ -214,6 +296,14 @@ public class AnalyzerAdapter extends MethodVisitor {
     visitFrameTypes(numStack, stack, this.stack);
     maxLocals = Math.max(maxLocals, this.locals.size());
     maxStack = Math.max(maxStack, this.stack.size());
+    if (this.unsetFields != null) {
+      this.unsetFields.clear();
+      if (unsetFields != null) {
+        for (int i = 0; i < unsetFields.length; i += 2) {
+          this.unsetFields.add(new NameAndType(unsetFields[i], unsetFields[i + 1]));
+        }
+      }
+    }
   }
 
   private static void visitFrameTypes(
@@ -278,6 +368,12 @@ public class AnalyzerAdapter extends MethodVisitor {
   public void visitFieldInsn(
       final int opcode, final String owner, final String name, final String descriptor) {
     super.visitFieldInsn(opcode, owner, name, descriptor);
+    if (opcode == Opcodes.PUTFIELD
+        && unsetFields != null
+        && stack.size() >= 2
+        && stack.get(stack.size() - 2) == Opcodes.UNINITIALIZED_THIS) {
+      unsetFields.remove(new NameAndType(name, descriptor));
+    }
     execute(opcode, 0, descriptor);
   }
 
