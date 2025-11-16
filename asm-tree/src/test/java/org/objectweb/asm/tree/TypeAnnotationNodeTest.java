@@ -33,14 +33,13 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.objectweb.asm.TypePath;
-import org.objectweb.asm.test.AsmTest;
 
 /**
  * Unit tests for {@link TypeAnnotationNode}.
  *
  * @author Eric Bruneton
  */
-class TypeAnnotationNodeTest extends AsmTest {
+class TypeAnnotationNodeTest {
 
   @Test
   void testConstructor() {

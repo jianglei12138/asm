@@ -93,7 +93,7 @@ public class ModuleNode extends ModuleVisitor {
    * @throws IllegalStateException If a subclass calls this constructor.
    */
   public ModuleNode(final String name, final int access, final String version) {
-    super(/* latest api = */ Opcodes.ASM9);
+    super(/* latest api = */ Opcodes.ASM10);
     if (getClass() != ModuleNode.class) {
       throw new IllegalStateException();
     }

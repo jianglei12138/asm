@@ -30,35 +30,43 @@ package org.objectweb.asm.tree;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.HashSet;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.test.AsmTest;
 
 /**
  * Unit tests for {@link FrameNode}.
  *
  * @author Eric Bruneton
  */
-class FrameNodeTest extends AsmTest {
+class FrameNodeTest {
 
   @Test
   void testConstructor() {
     Object[] locals = new Object[] {"l"};
     Object[] stack = new Object[] {"s", "t"};
+    String[] unsetFields = new String[] {"f", "I", "g", "Ljava/lang/String;"};
 
-    FrameNode frameNode = new FrameNode(Opcodes.F_FULL, 1, locals, 2, stack);
+    FrameNode frameNode = new FrameNode(Opcodes.F_FULL, 1, locals, 2, stack, unsetFields);
 
     assertEquals(AbstractInsnNode.FRAME, frameNode.getType());
     assertEquals(Opcodes.F_FULL, frameNode.type);
     assertEquals(List.of(locals), frameNode.local);
     assertEquals(List.of(stack), frameNode.stack);
+    assertEquals(
+        new HashSet<>(
+            List.of(
+                new NameAndType[] {
+                  new NameAndType("f", "I"), new NameAndType("g", "Ljava/lang/String;")
+                })),
+        frameNode.unsetFields);
   }
 
   @Test
   void testConstructor_illegalArgument() {
-    Executable constructor = () -> new FrameNode(Integer.MAX_VALUE, 0, null, 0, null);
+    Executable constructor = () -> new FrameNode(Integer.MAX_VALUE, 0, null, 0, null, null);
 
     assertThrows(IllegalArgumentException.class, constructor);
   }

@@ -33,14 +33,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.test.AsmTest;
 
 /**
  * Unit tests for {@link MethodInsnNode}.
  *
  * @author Eric Bruneton
  */
-class MethodInsnNodeTest extends AsmTest {
+class MethodInsnNodeTest {
 
   @Test
   @SuppressWarnings("deprecation")
