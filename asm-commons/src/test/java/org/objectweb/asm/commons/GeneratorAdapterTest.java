@@ -880,7 +880,7 @@ class GeneratorAdapterTest {
       textifier = new Textifier();
       generatorAdapter =
           new GeneratorAdapter(
-              /* latest */ Opcodes.ASM10_EXPERIMENTAL,
+              /* latest */ Opcodes.ASM10,
               new TraceMethodVisitor(textifier),
               access,
               name,

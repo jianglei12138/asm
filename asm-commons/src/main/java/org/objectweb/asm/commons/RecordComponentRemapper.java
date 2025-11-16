@@ -53,7 +53,7 @@ public class RecordComponentRemapper extends RecordComponentVisitor {
    */
   public RecordComponentRemapper(
       final RecordComponentVisitor recordComponentVisitor, final Remapper remapper) {
-    this(/* latest api = */ Opcodes.ASM9, recordComponentVisitor, remapper);
+    this(/* latest api = */ Opcodes.ASM10, recordComponentVisitor, remapper);
   }
 
   /**

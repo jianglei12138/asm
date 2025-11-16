@@ -41,7 +41,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.test.AsmTest;
+import org.objectweb.asm.test.AsmTest2;
 import org.objectweb.asm.test.ClassFile;
 
 /**
@@ -49,7 +49,7 @@ import org.objectweb.asm.test.ClassFile;
  *
  * @author Eric Bruneton
  */
-class SerialVersionUidAdderTest extends AsmTest {
+class SerialVersionUidAdderTest extends AsmTest2 {
 
   @Test
   void testConstructor() {
@@ -96,8 +96,7 @@ class SerialVersionUidAdderTest extends AsmTest {
     ClassReader classReader = new ClassReader(classParameter.getBytes());
     ClassWriter classWriter = new ClassWriter(0);
 
-    classReader.accept(
-        new SerialVersionUIDAdder(/* latest */ Opcodes.ASM10_EXPERIMENTAL, classWriter) {}, 0);
+    classReader.accept(new SerialVersionUIDAdder(/* latest */ Opcodes.ASM10, classWriter) {}, 0);
 
     if ((classReader.getAccess() & Opcodes.ACC_ENUM) == 0) {
       assertTrue(new ClassFile(classWriter.toByteArray()).toString().contains("serialVersionUID"));

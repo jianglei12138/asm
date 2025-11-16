@@ -46,7 +46,7 @@ import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
-import org.objectweb.asm.test.AsmTest;
+import org.objectweb.asm.test.AsmTest2;
 import org.objectweb.asm.test.ClassFile;
 import org.objectweb.asm.tree.MethodNode;
 
@@ -55,7 +55,7 @@ import org.objectweb.asm.tree.MethodNode;
  *
  * @author Eric Bruneton
  */
-class LocalVariablesSorterTest extends AsmTest {
+class LocalVariablesSorterTest extends AsmTest2 {
 
   @Test
   void testConstructor() {
@@ -72,7 +72,8 @@ class LocalVariablesSorterTest extends AsmTest {
     LocalVariablesSorter localVariablesSorter =
         new LocalVariablesSorter(Opcodes.ACC_PUBLIC, "()V", new MethodNode());
 
-    Executable visitFrame = () -> localVariablesSorter.visitFrame(Opcodes.F_NEW, 0, null, 0, null);
+    Executable visitFrame =
+        () -> localVariablesSorter.visitFrame(Opcodes.F_NEW, 0, null, 0, null, null);
 
     assertDoesNotThrow(visitFrame);
   }
@@ -82,7 +83,8 @@ class LocalVariablesSorterTest extends AsmTest {
     LocalVariablesSorter localVariablesSorter =
         new LocalVariablesSorter(Opcodes.ACC_PUBLIC, "()V", new MethodNode());
 
-    Executable visitFrame = () -> localVariablesSorter.visitFrame(Opcodes.F_FULL, 0, null, 0, null);
+    Executable visitFrame =
+        () -> localVariablesSorter.visitFrame(Opcodes.F_FULL, 0, null, 0, null, null);
 
     Exception exception = assertThrows(IllegalArgumentException.class, visitFrame);
     assertEquals(
@@ -220,7 +222,7 @@ class LocalVariablesSorterTest extends AsmTest {
         new ClassReader(Files.newInputStream(Paths.get("src/test/resources/Issue317586.class")));
     ClassWriter classWriter = new ClassWriter(0);
     ClassVisitor localVariablesSorter =
-        new LocalVariablesSorterClassAdapter(/* latest */ Opcodes.ASM10_EXPERIMENTAL, classWriter);
+        new LocalVariablesSorterClassAdapter(/* latest */ Opcodes.ASM10, classWriter);
 
     classReader.accept(localVariablesSorter, ClassReader.EXPAND_FRAMES);
 

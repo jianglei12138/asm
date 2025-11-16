@@ -45,7 +45,7 @@ import org.objectweb.asm.Handle;
 import org.objectweb.asm.Label;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Type;
-import org.objectweb.asm.test.AsmTest;
+import org.objectweb.asm.test.AsmTest2;
 import org.objectweb.asm.test.ClassFile;
 
 /**
@@ -53,7 +53,7 @@ import org.objectweb.asm.test.ClassFile;
  *
  * @author Eric Bruneton
  */
-class CodeSizeEvaluatorTest extends AsmTest {
+class CodeSizeEvaluatorTest extends AsmTest2 {
 
   /**
    * Tests that the size estimations of CodeSizeEvaluator are correct, and that classes are

@@ -74,7 +74,7 @@ public class ClassRemapper extends ClassVisitor {
    * @param remapper the remapper to use to remap the types in the visited class.
    */
   public ClassRemapper(final ClassVisitor classVisitor, final Remapper remapper) {
-    this(/* latest api = */ Opcodes.ASM9, classVisitor, remapper);
+    this(/* latest api = */ Opcodes.ASM10, classVisitor, remapper);
   }
 
   /**
@@ -245,7 +245,7 @@ public class ClassRemapper extends ClassVisitor {
    * @return the newly created remapper.
    */
   protected MethodVisitor createMethodRemapper(final MethodVisitor methodVisitor) {
-    return new MethodRemapper(api, methodVisitor, remapper);
+    return new MethodRemapper(api, className, methodVisitor, remapper);
   }
 
   /**

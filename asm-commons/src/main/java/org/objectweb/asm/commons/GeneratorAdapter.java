@@ -201,7 +201,7 @@ public class GeneratorAdapter extends LocalVariablesSorter {
       final int access,
       final String name,
       final String descriptor) {
-    this(/* latest api = */ Opcodes.ASM9, methodVisitor, access, name, descriptor);
+    this(/* latest api = */ Opcodes.ASM10, methodVisitor, access, name, descriptor);
     if (getClass() != GeneratorAdapter.class) {
       throw new IllegalStateException();
     }
