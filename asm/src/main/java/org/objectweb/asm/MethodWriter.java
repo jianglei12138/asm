@@ -760,7 +760,9 @@ final class MethodWriter extends MethodVisitor {
         // This should happen only once, for the implicit first frame (which is explicitly visited
         // in ClassReader if the EXPAND_ASM_INSNS option is used - and COMPUTE_INSERTED_FRAMES
         // can't be set if EXPAND_ASM_INSNS is not used).
-        currentBasicBlock.frame = new CurrentFrame(currentBasicBlock);
+        currentBasicBlock.frame =
+            new CurrentFrame(
+                currentBasicBlock, (accessFlags & Constants.ACC_STRICT_INIT_CONSTRUCTOR) != 0);
         currentBasicBlock.frame.setInputFrameFromDescriptor(
             symbolTable, accessFlags, descriptor, numLocal);
         currentBasicBlock.frame.accept(this);

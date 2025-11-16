@@ -291,6 +291,7 @@ class ConstantsTest {
       case "ACC_RECORD":
       case "ACC_DEPRECATED":
       case "ACC_CONSTRUCTOR":
+      case "ACC_STRICT_INIT_CONSTRUCTOR":
         return ConstantType.ASM_ACCESS_FLAG;
       case "T_BOOLEAN":
       case "T_CHAR":

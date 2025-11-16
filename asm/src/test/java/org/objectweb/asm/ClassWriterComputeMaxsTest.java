@@ -924,7 +924,7 @@ class ClassWriterComputeMaxsTest {
             // and the instructions in between (without any control flow graph construction or
             // algorithm).
             .label(label0)
-            .frame(Opcodes.F_SAME, 0, null, 0, null)
+            .frame(Opcodes.F_SAME, 0, null, 0, null, null)
             .aconst_null()
             .vreturn();
 
@@ -943,7 +943,7 @@ class ClassWriterComputeMaxsTest {
             .push2()
             .go(label0)
             .label(label0)
-            .frame(Opcodes.F_NEW, 0, null, 1, new Object[] {Opcodes.LONG})
+            .frame(Opcodes.F_NEW, 0, null, 1, new Object[] {Opcodes.LONG}, null)
             .aconst_null()
             .vreturn();
 
@@ -1116,8 +1116,9 @@ class ClassWriterComputeMaxsTest {
         final int numLocal,
         final Object[] local,
         final int numStack,
-        final Object[] stack) {
-      methodVisitor.visitFrame(type, numLocal, local, numStack, stack);
+        final Object[] stack,
+        final String[] unsetFields) {
+      methodVisitor.visitFrame(type, numLocal, local, numStack, stack, unsetFields);
       return this;
     }
 

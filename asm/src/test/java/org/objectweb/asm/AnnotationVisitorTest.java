@@ -37,7 +37,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.objectweb.asm.test.AsmTest;
+import org.objectweb.asm.test.AsmTest2;
 import org.objectweb.asm.test.ClassFile;
 
 /**
@@ -45,7 +45,7 @@ import org.objectweb.asm.test.ClassFile;
  *
  * @author Eric Bruneton
  */
-class AnnotationVisitorTest extends AsmTest {
+class AnnotationVisitorTest extends AsmTest2 {
 
   @Test
   void testConstructor_validApi() {

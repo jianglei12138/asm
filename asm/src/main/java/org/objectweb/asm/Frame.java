@@ -264,6 +264,11 @@ class Frame {
     }
   }
 
+  /** Whether this frame has a non {@literal null} {@link #unsetFields}. */
+  boolean hasUnsetFieldsExtension() {
+    return unsetFields != null;
+  }
+
   /**
    * Sets this frame to the value of the given frame.
    *
@@ -1070,7 +1075,18 @@ class Frame {
         break;
       case Opcodes.PUTFIELD:
         pop(argSymbol.value);
-        pop();
+        abstractType1 = pop();
+        if (unsetFields != null) {
+          int kind = abstractType1 & KIND_MASK;
+          // The concrete type of other abstract type kinds cannot be UNINITIALIZED_THIS.
+          if (kind == CONSTANT_KIND || kind == LOCAL_KIND || kind == STACK_KIND) {
+            Symbol strictInitField =
+                symbolTable.getStrictInitField(argSymbol.name, argSymbol.value);
+            if (strictInitField != null && argSymbol.owner.equals(symbolTable.getClassName())) {
+              unsetFields.addPutfieldInsn(strictInitField.index, abstractType1);
+            }
+          }
+        }
         break;
       case Opcodes.INVOKEVIRTUAL:
       case Opcodes.INVOKESPECIAL:
@@ -1253,6 +1269,9 @@ class Frame {
         frameChanged = true;
       }
       frameChanged |= merge(symbolTable, catchTypeIndex, dstFrame.inputStack, 0);
+      if (unsetFields != null) {
+        frameChanged |= unsetFields.merge(this, dstFrame.unsetFields, true);
+      }
       return frameChanged;
     }
 
@@ -1284,6 +1303,9 @@ class Frame {
       }
       frameChanged |=
           merge(symbolTable, concreteOutputType, dstFrame.inputStack, numInputStack + i);
+    }
+    if (unsetFields != null) {
+      frameChanged |= unsetFields.merge(this, dstFrame.unsetFields, false);
     }
     return frameChanged;
   }
@@ -1533,16 +1555,58 @@ class Frame {
   // TODO: add an optimized version for less than 64 strict init fields?
   /**
    * Information used to compute the unset fields in the stack map frames of classes whose version
-   * is larger than or equal to {@link Opcodes#V27}.
+   * is larger than or equal to {@link Opcodes#V27}. This includes the unset fields at the beginning
+   * and at the end of the basic block corresponding to the owner {@link Frame} of this object, and
+   * the putfield instructions inside this basic block.
    */
   static class UnsetFields {
     /**
      * A bitset whose i-th bit is 1 if and only if the i-th field in the strict init field table of
      * the {@link SymbolTable} is unset at the beginning of the basic block corresponding to the
      * owner {@link Frame} of this {@link UnsetFields}. This field is not set during the visit of
-     * each instruction in {@link MethodWriter}, except for the implicit first frame.
+     * each instruction in {@link MethodWriter}, except for the implicit first frame. Instead, it is
+     * computed during the fix point algorithm in {@link MethodWriter#computeAllFrames}, from the
+     * implicit first frame and the putfield instructions (see {@link #putfieldInsns}).
      */
     private long[] inputUnsetFields;
+
+    /**
+     * A bitset whose i-th bit is 1 if and only if the i-th field in the strict init field table of
+     * the {@link SymbolTable} is unset at the end of the basic block corresponding to the owner
+     * {@link Frame} of this {@link UnsetFields}. This field is not set during the visit of each
+     * instruction in {@link MethodWriter}. Instead, it is computed during the fix point algorithm
+     * in {@link MethodWriter#computeAllFrames}, from {@link #inputUnsetFields} and the putfield
+     * instructions (see {@link #putfieldInsns}).
+     */
+    private long[] outputUnsetFields;
+
+    /**
+     * Whether the fields are in an erroneous state. This happens if an exception occurs during an
+     * invokespecial of a constructor on {@link Frame#UNINITIALIZED_THIS}.
+     */
+    private boolean isErroneous;
+
+    /**
+     * The number of putfield instructions in the basic block corresponding to the owner {@link
+     * Frame} of this {@link UnsetFields} which might set an {@link Opcodes#ACC_STRICT_INIT} field
+     * on an {@link Frame#UNINITIALIZED_THIS} type. This field is updated during the visit of each
+     * instruction in {@link MethodWriter}. At this point the operand stack types are abstract types
+     * which might not be fully resolved (see the top level comment of {@link Frame}). Hence this
+     * count is only a conservative estimate. Note that it fits in a short since each putfield
+     * instruction uses 3 bytes and the maximum code size is 65535.
+     */
+    private short putfieldCount;
+
+    /**
+     * The strict init field index and owner's abstract type of the putfield instructions in the
+     * basic block corresponding to the owner {@link Frame} of this {@link UnsetFields} which might
+     * set an {@link Opcodes#ACC_STRICT_INIT} field on an {@link Frame#UNINITIALIZED_THIS} type.
+     * This array contains 2*{@link #putfieldCount} actual values, one pair per putfield
+     * instruction. The first pair element is an index in strict init field table of the {@link
+     * SymbolTable}. The second pair element is the abstract type of the putfield instruction's
+     * target.
+     */
+    private int[] putfieldInsns;
 
     /**
      * Creates and initializes the {@link #inputUnsetFields} of this {@link UnsetFields}.
@@ -1583,6 +1647,29 @@ class Frame {
     }
 
     /**
+     * Adds the given putfield instruction to the list of putfield instructions stored in this
+     * {@link UnsetFields}.
+     *
+     * @param strictInitFieldIndex the index (in the strict init field table of the {@link
+     *     SymbolTable}) of the field set by the putfield instruction.
+     * @param targetAbstractType the abstract type corresponding to the target of the putfield
+     *     instruction.
+     */
+    void addPutfieldInsn(final int strictInitFieldIndex, final int targetAbstractType) {
+      if (putfieldInsns == null) {
+        putfieldInsns = new int[8];
+      }
+      if (2 * putfieldCount == putfieldInsns.length) {
+        int[] newPutfieldInsns = new int[4 * putfieldCount];
+        System.arraycopy(putfieldInsns, 0, newPutfieldInsns, 0, 2 * putfieldCount);
+        putfieldInsns = newPutfieldInsns;
+      }
+      putfieldInsns[2 * putfieldCount] = strictInitFieldIndex;
+      putfieldInsns[2 * putfieldCount + 1] = targetAbstractType;
+      putfieldCount++;
+    }
+
+    /**
      * Returns the number of strict init fields which are unset at the beginning of the basic block
      * corresponding to the owner {@link Frame} of this {@link UnsetFields}.
      *
@@ -1590,7 +1677,7 @@ class Frame {
      *     corresponding to the owner {@link Frame} of this {@link UnsetFields}.
      */
     int getNumInputUnsetFields() {
-      if (inputUnsetFields == null) {
+      if (inputUnsetFields == null || isErroneous) {
         return 0;
       }
       int result = 0;
@@ -1620,6 +1707,67 @@ class Frame {
           }
         }
       }
+    }
+
+    /**
+     * Merges the input unset fields of the given {@link UnsetFields} with the input unset fields
+     * and the putfield instructions of this {@link UnsetFields}. Returns {@literal true} if the
+     * given {@link UnsetFields} has been changed by this operation (the input unset fields and the
+     * putfield instructions of this {@link UnsetFields} are never changed).
+     *
+     * @param owner the owner of this {@link UnsetFields}.
+     * @param dstUnsetFields the {@link UnsetFields} whose input unset fields must be updated. Its
+     *     owner frame should be a successor, in the control flow graph, of the basic block
+     *     corresponding to <code>owner</code>.
+     * @param dstHandler whether the owner frame of <code>dstUnsetFields</code> corresponds to an
+     *     exception handler basic block.
+     * @return {@literal true} if the input unset fields of <code>dstUnsetFields</code> have been
+     *     changed by this operation.
+     */
+    boolean merge(final Frame owner, final UnsetFields dstUnsetFields, final boolean dstHandler) {
+      if (isErroneous || dstHandler) {
+        if (dstUnsetFields.isErroneous) {
+          return false;
+        }
+        dstUnsetFields.isErroneous = true;
+        return true;
+      }
+      if (inputUnsetFields == null) {
+        return false;
+      }
+      // Compute the unset fields at the end of the basic block corresponding to 'owner'. This is
+      // done by removing from the input unset fields the fields used in the putfield instructions
+      // whose concrete target type is UNINITIALIZED_THIS.
+      int len = inputUnsetFields.length;
+      if (outputUnsetFields == null) {
+        outputUnsetFields = new long[len];
+        System.arraycopy(inputUnsetFields, 0, outputUnsetFields, 0, len);
+      }
+      for (int i = putfieldCount - 1; i >= 0; i--) {
+        int targetType = owner.getConcreteOutputType(putfieldInsns[2 * i + 1]);
+        // TODO: comment about skipping of Frame.initializations!
+        if (targetType == UNINITIALIZED_THIS) {
+          int fieldIndex = putfieldInsns[2 * i];
+          int slot = fieldIndex / 64;
+          int bit = fieldIndex % 64;
+          outputUnsetFields[slot] &= ~(1L << bit);
+        }
+      }
+      // Add the unset fields at the end of the basic block corresponding to 'owner' to the unset
+      // fields at the beginning of the basic block corresponding to the owner of dstUnsetFields.
+      if (dstUnsetFields.inputUnsetFields == null) {
+        dstUnsetFields.inputUnsetFields = new long[len];
+      }
+      boolean changed = false;
+      for (int i = len - 1; i >= 0; i--) {
+        long oldBits = dstUnsetFields.inputUnsetFields[i];
+        long newBits = oldBits | outputUnsetFields[i];
+        if (newBits != oldBits) {
+          dstUnsetFields.inputUnsetFields[i] = newBits;
+          changed = true;
+        }
+      }
+      return changed;
     }
   }
 }

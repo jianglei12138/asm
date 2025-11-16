@@ -51,8 +51,7 @@ class SignatureReaderTest extends AsmTest2 {
   })
   void testAccept_validClassOrMethodSignature(final String signature) {
     SignatureReader signatureReader = new SignatureReader(signature);
-    SignatureVisitor signatureVisitor =
-        new SignatureVisitor(/* latest */ Opcodes.ASM10_EXPERIMENTAL) {};
+    SignatureVisitor signatureVisitor = new SignatureVisitor(/* latest */ Opcodes.ASM10) {};
 
     Executable acceptVisitor = () -> signatureReader.accept(signatureVisitor);
 
@@ -63,8 +62,7 @@ class SignatureReaderTest extends AsmTest2 {
   @MethodSource("org.objectweb.asm.signature.SignaturesProviders#fieldSignatures")
   void testAccept_validFieldSignature(final String signature) {
     SignatureReader signatureReader = new SignatureReader(signature);
-    SignatureVisitor signatureVisitor =
-        new SignatureVisitor(/* latest */ Opcodes.ASM10_EXPERIMENTAL) {};
+    SignatureVisitor signatureVisitor = new SignatureVisitor(/* latest */ Opcodes.ASM10) {};
 
     Executable acceptVisitor = () -> signatureReader.acceptType(signatureVisitor);
 
@@ -75,8 +73,7 @@ class SignatureReaderTest extends AsmTest2 {
   void testAccept_invalidSignature() {
     String invalidSignature = "-";
     SignatureReader signatureReader = new SignatureReader(invalidSignature);
-    SignatureVisitor signatureVisitor =
-        new SignatureVisitor(/* latest */ Opcodes.ASM10_EXPERIMENTAL) {};
+    SignatureVisitor signatureVisitor = new SignatureVisitor(/* latest */ Opcodes.ASM10) {};
 
     Executable acceptVisitor = () -> signatureReader.accept(signatureVisitor);
 
