@@ -49,15 +49,7 @@ public interface Opcodes {
   int ASM7 = 7 << 16 | 0 << 8;
   int ASM8 = 8 << 16 | 0 << 8;
   int ASM9 = 9 << 16 | 0 << 8;
-  int ASM10 = 11 << 16 | 0 << 8;
-
-  /**
-   * <i>Experimental, use at your own risk. This field will be renamed when it becomes stable, this
-   * will break existing code using it. Only code compiled with --enable-preview can use this.</i>
-   *
-   * @deprecated This API is experimental.
-   */
-  @Deprecated int ASM10_EXPERIMENTAL = 10 << 16 | 0 << 8;
+  int ASM10 = 10 << 16 | 0 << 8;
 
   /*
    * Internal flags used to redirect calls to deprecated methods. For instance, if a visitOldStuff

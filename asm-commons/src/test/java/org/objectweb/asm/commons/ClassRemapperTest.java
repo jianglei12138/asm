@@ -49,7 +49,7 @@ import org.objectweb.asm.Handle;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
-import org.objectweb.asm.test.AsmTest2;
+import org.objectweb.asm.test.AsmTest;
 import org.objectweb.asm.test.ClassFile;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.InvokeDynamicInsnNode;
@@ -61,7 +61,7 @@ import org.objectweb.asm.util.CheckMethodAdapter;
  *
  * @author Eric Bruneton
  */
-class ClassRemapperTest extends AsmTest2 {
+class ClassRemapperTest extends AsmTest {
 
   @Test
   void testVisit() {

@@ -38,7 +38,7 @@ import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.test.AsmTest2;
+import org.objectweb.asm.test.AsmTest;
 import org.objectweb.asm.test.ClassFile;
 
 /**
@@ -46,7 +46,7 @@ import org.objectweb.asm.test.ClassFile;
  *
  * @author Eric Bruneton
  */
-class TryCatchBlockSorterTest extends AsmTest2 {
+class TryCatchBlockSorterTest extends AsmTest {
 
   @Test
   void testConstructor() {

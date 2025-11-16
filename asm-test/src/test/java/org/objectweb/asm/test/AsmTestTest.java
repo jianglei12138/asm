@@ -103,7 +103,7 @@ class AsmTestTest extends AsmTest {
         Set.of(PrecompiledClass.values()),
         allArguments.stream().map(arg -> arg.get()[0]).collect(Collectors.toSet()));
     assertEquals(
-        Set.of(Api.ASM9),
+        Set.of(Api.ASM10),
         allArguments.stream().map(arg -> arg.get()[1]).collect(Collectors.toSet()));
   }
 }

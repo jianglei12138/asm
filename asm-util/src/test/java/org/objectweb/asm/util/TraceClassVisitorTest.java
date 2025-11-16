@@ -44,7 +44,7 @@ import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.FieldVisitor;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.ModuleVisitor;
-import org.objectweb.asm.test.AsmTest2;
+import org.objectweb.asm.test.AsmTest;
 import org.objectweb.asm.test.ClassFile;
 
 /**
@@ -52,7 +52,7 @@ import org.objectweb.asm.test.ClassFile;
  *
  * @author Eric Bruneton
  */
-class TraceClassVisitorTest extends AsmTest2 {
+class TraceClassVisitorTest extends AsmTest {
 
   /**
    * Tests that classes are unchanged with a ClassReader->TraceClassVisitor->ClassWriter transform.

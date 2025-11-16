@@ -231,7 +231,6 @@ class ConstantsTest {
       case "ASM8":
       case "ASM9":
       case "ASM10":
-      case "ASM10_EXPERIMENTAL":
         return ConstantType.ASM_VERSION;
       case "V_PREVIEW":
       case "V1_1":

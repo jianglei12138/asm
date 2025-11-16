@@ -49,14 +49,14 @@ import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.objectweb.asm.test.AsmTest2;
+import org.objectweb.asm.test.AsmTest;
 
 /**
  * Unit tests for {@link ClassReader}.
  *
  * @author Eric Bruneton
  */
-class ClassReaderTest extends AsmTest2 implements Opcodes {
+class ClassReaderTest extends AsmTest implements Opcodes {
 
   @Test
   void testReadByte() throws IOException {
@@ -94,7 +94,7 @@ class ClassReaderTest extends AsmTest2 implements Opcodes {
     ClassReader thisClassReader = new ClassReader(getClass().getName());
     ClassReader objectClassReader = new ClassReader(Object.class.getName());
 
-    assertEquals(AsmTest2.class.getName().replace('.', '/'), thisClassReader.getSuperName());
+    assertEquals(AsmTest.class.getName().replace('.', '/'), thisClassReader.getSuperName());
     assertEquals(null, objectClassReader.getSuperName());
   }
 

@@ -47,7 +47,7 @@ import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.test.AsmTest2;
+import org.objectweb.asm.test.AsmTest;
 import org.objectweb.asm.test.ClassFile;
 import org.objectweb.asm.tree.analysis.AnalyzerException;
 
@@ -56,7 +56,7 @@ import org.objectweb.asm.tree.analysis.AnalyzerException;
  *
  * @author Eric Bruneton
  */
-class CheckClassAdapterTest extends AsmTest2 implements Opcodes {
+class CheckClassAdapterTest extends AsmTest implements Opcodes {
 
   private static final String EXPECTED_USAGE =
       "Verifies the given class.\n"
