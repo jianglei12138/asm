@@ -10,8 +10,8 @@ import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.FieldVisitor;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.test.AsmTest2;
-import org.objectweb.asm.test.AsmTest2.PrecompiledClass;
+import org.objectweb.asm.test.AsmTest;
+import org.objectweb.asm.test.AsmTest.PrecompiledClass;
 
 /**
  * Provides class, field and method signatures for parameterized unit tests.
@@ -25,9 +25,9 @@ public final class SignaturesProviders {
   private static final List<String> METHOD_SIGNATURES = new ArrayList<>();
 
   static {
-    AsmTest2.allClassesAndLatestApi()
+    AsmTest.allClassesAndLatestApi()
         .map(argument -> (PrecompiledClass) argument.get()[0])
-        .filter(precompiledClass -> !precompiledClass.isMoreRecentThan(AsmTest2.Api.ASM7))
+        .filter(precompiledClass -> !precompiledClass.isMoreRecentThan(AsmTest.Api.ASM7))
         .forEach(precompiledClass -> collectSignatures(precompiledClass));
     assertFalse(CLASS_SIGNATURES.isEmpty());
     assertFalse(FIELD_SIGNATURES.isEmpty());

@@ -50,7 +50,7 @@ import org.objectweb.asm.Label;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
-import org.objectweb.asm.test.AsmTest2;
+import org.objectweb.asm.test.AsmTest;
 import org.objectweb.asm.test.ClassFile;
 import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.InsnList;
@@ -63,7 +63,7 @@ import org.objectweb.asm.tree.MethodNode;
  *
  * @author Eric Bruneton
  */
-class AdviceAdapterTest extends AsmTest2 {
+class AdviceAdapterTest extends AsmTest {
 
   @Test
   void testAllMethods_invalidConstructor() {

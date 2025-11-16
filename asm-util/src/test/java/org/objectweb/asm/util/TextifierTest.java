@@ -44,7 +44,7 @@ import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.objectweb.asm.ClassReader;
-import org.objectweb.asm.test.AsmTest2;
+import org.objectweb.asm.test.AsmTest;
 
 /**
  * Unit tests for {@link Textifier}.
@@ -52,7 +52,7 @@ import org.objectweb.asm.test.AsmTest2;
  * @author Eugene Kuleshov
  * @author Eric Bruneton
  */
-class TextifierTest extends AsmTest2 {
+class TextifierTest extends AsmTest {
 
   private static final String EXPECTED_USAGE =
       "Prints a disassembled view of the given class.\n"

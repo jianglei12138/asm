@@ -50,7 +50,7 @@ import org.objectweb.asm.ModuleVisitor;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.RecordComponentVisitor;
 import org.objectweb.asm.TypePath;
-import org.objectweb.asm.test.AsmTest2;
+import org.objectweb.asm.test.AsmTest;
 import org.objectweb.asm.test.ClassFile;
 
 /**
@@ -58,7 +58,7 @@ import org.objectweb.asm.test.ClassFile;
  *
  * @author Eric Bruneton
  */
-class ClassNodeTest extends AsmTest2 {
+class ClassNodeTest extends AsmTest {
 
   @Test
   void testConstructor() {

@@ -41,7 +41,7 @@ import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.Label;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
-import org.objectweb.asm.test.AsmTest2;
+import org.objectweb.asm.test.AsmTest;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodNode;
 
@@ -50,7 +50,7 @@ import org.objectweb.asm.tree.MethodNode;
  *
  * @author Eric Bruneton
  */
-class AnalyzerWithSimpleVerifierTest extends AsmTest2 {
+class AnalyzerWithSimpleVerifierTest extends AsmTest {
 
   private static final String CLASS_NAME = "C";
 

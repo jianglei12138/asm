@@ -88,7 +88,7 @@ public class TypeBenchmark extends AbstractBenchmark {
         };
 
     CollectTypesVisitor() {
-      super(/* latest */ Opcodes.ASM10_EXPERIMENTAL);
+      super(/* latest */ Opcodes.ASM10);
     }
 
     @Override

@@ -213,7 +213,7 @@ public final class Retrofitter {
     for (ClassReader reader : readers) {
       HashSet<String> privateMembers = new HashSet<>();
       reader.accept(
-          new ClassVisitor(/* latest api =*/ Opcodes.ASM9) {
+          new ClassVisitor(/* latest api = */ Opcodes.ASM10) {
             @Override
             public void visit(
                 final int version,
@@ -257,7 +257,7 @@ public final class Retrofitter {
     // Verify that there is no access to a private member of another class.
     for (ClassReader reader : readers) {
       reader.accept(
-          new ClassVisitor(/* latest api =*/ Opcodes.ASM9) {
+          new ClassVisitor(/* latest api = */ Opcodes.ASM10) {
             /** The internal name of the visited class. */
             String className;
 
@@ -283,7 +283,7 @@ public final class Retrofitter {
                 final String signature,
                 final String[] exceptions) {
               currentMethodName = name + descriptor;
-              return new MethodVisitor(/* latest api =*/ Opcodes.ASM9) {
+              return new MethodVisitor(/* latest api = */ Opcodes.ASM10) {
 
                 private void checkAccess(
                     final String owner, final String name, final String descriptor) {
@@ -426,7 +426,7 @@ public final class Retrofitter {
     int concatMethodId;
 
     public ClassRetrofitter(final ClassVisitor classVisitor) {
-      super(/* latest api =*/ Opcodes.ASM9, classVisitor);
+      super(/* latest api = */ Opcodes.ASM10, classVisitor);
     }
 
     @Override

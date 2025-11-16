@@ -45,8 +45,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.test.AsmTest2;
-import org.objectweb.asm.test.AsmTest2.PrecompiledClass;
+import org.objectweb.asm.test.AsmTest;
+import org.objectweb.asm.test.AsmTest.PrecompiledClass;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodNode;
 
@@ -55,7 +55,7 @@ import org.objectweb.asm.tree.MethodNode;
  *
  * @author Eric Bruneton
  */
-class AnalyzerWithBasicInterpreterTest extends AsmTest2 {
+class AnalyzerWithBasicInterpreterTest extends AsmTest {
 
   private static final String CLASS_NAME = "C";
 

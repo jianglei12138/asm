@@ -53,7 +53,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.objectweb.asm.Attribute;
 import org.objectweb.asm.ClassReader;
-import org.objectweb.asm.test.AsmTest2;
+import org.objectweb.asm.test.AsmTest;
 import org.objectweb.asm.test.ClassFile;
 
 /**
@@ -63,7 +63,7 @@ import org.objectweb.asm.test.ClassFile;
  * @author Eric Bruneton
  */
 // DontCheck(AbbreviationAsWordInName)
-class ASMifierTest extends AsmTest2 {
+class ASMifierTest extends AsmTest {
 
   private static final String EXPECTED_USAGE =
       "Prints the ASM code to generate the given class.\n"

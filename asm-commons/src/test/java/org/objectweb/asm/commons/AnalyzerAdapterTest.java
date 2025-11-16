@@ -47,7 +47,7 @@ import org.objectweb.asm.Handle;
 import org.objectweb.asm.Label;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.test.AsmTest2;
+import org.objectweb.asm.test.AsmTest;
 import org.objectweb.asm.test.ClassFile;
 import org.objectweb.asm.tree.NameAndType;
 
@@ -56,7 +56,7 @@ import org.objectweb.asm.tree.NameAndType;
  *
  * @author Eric Bruneton
  */
-class AnalyzerAdapterTest extends AsmTest2 {
+class AnalyzerAdapterTest extends AsmTest {
 
   @Test
   void testConstructor() {

@@ -102,7 +102,8 @@ public abstract class AsmTest {
     JDK9(9, Api.ASM6),
     JDK11(11, Api.ASM7),
     JDK14(14, Api.ASM8),
-    JDK15(15, Api.ASM9);
+    JDK15(15, Api.ASM9),
+    JDK27(27, Api.ASM10);
 
     private final int majorVersion;
     private final Api minimumApi;
@@ -163,7 +164,9 @@ public abstract class AsmTest {
     JDK11_ALL_STRUCTURES_NESTED("jdk11.AllStructures$Nested", JdkVersion.JDK11),
     JDK14_ALL_STRUCTURES_RECORD("jdk14.AllStructures$RecordSubType", JdkVersion.JDK14, true),
     JDK14_ALL_STRUCTURES_EMPTY_RECORD("jdk14.AllStructures$EmptyRecord", JdkVersion.JDK14, true),
-    JDK15_ALL_STRUCTURES("jdk15.AllStructures", JdkVersion.JDK15, true);
+    JDK15_ALL_STRUCTURES("jdk15.AllStructures", JdkVersion.JDK15, true),
+    JDK27_SMALL_FRAMES("jdk27.SmallFrames", JdkVersion.JDK27),
+    JDK27_LARGE_FRAMES("jdk27.LargeFrames", JdkVersion.JDK27);
 
     private final String name;
     private final JdkVersion jdkVersion;
@@ -308,7 +311,7 @@ public abstract class AsmTest {
     ASM7("ASM7", 7 << 16),
     ASM8("ASM8", 8 << 16),
     ASM9("ASM9", 9 << 16),
-    ;
+    ASM10("ASM10", 10 << 16);
 
     private final String name;
     private final int value;
@@ -359,7 +362,7 @@ public abstract class AsmTest {
    * @return all the possible (precompiledClass, ASM9) pairs, for all the precompiled classes.
    */
   public static Stream<Arguments> allClassesAndLatestApi() {
-    return classesAndApis(Api.ASM9);
+    return classesAndApis(Api.ASM10);
   }
 
   private static Stream<Arguments> classesAndApis(final Api... apis) {

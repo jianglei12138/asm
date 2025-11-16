@@ -354,7 +354,6 @@ fld public final static int ALOAD = 25
 fld public final static int ANEWARRAY = 189
 fld public final static int ARETURN = 176
 fld public final static int ARRAYLENGTH = 190
-fld public final static int ASM10_EXPERIMENTAL = 17432576
 fld public final static int ASM4 = 262144
 fld public final static int ASM5 = 327680
 fld public final static int ASM6 = 393216

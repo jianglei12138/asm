@@ -42,7 +42,7 @@ import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Label;
 import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.test.AsmTest2;
+import org.objectweb.asm.test.AsmTest;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.MethodNode;
@@ -57,7 +57,7 @@ import org.objectweb.asm.tree.analysis.Frame;
  *
  * @author Eric Bruneton
  */
-class CheckFrameAnalyzerTest extends AsmTest2 {
+class CheckFrameAnalyzerTest extends AsmTest {
 
   private static final String CLASS_NAME = "C";
 
