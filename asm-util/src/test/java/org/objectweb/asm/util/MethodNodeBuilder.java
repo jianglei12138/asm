@@ -113,7 +113,7 @@ final class MethodNodeBuilder {
   }
 
   MethodNodeBuilder frame(final int type, final Object[] local, final Object[] stack) {
-    FrameNode frameNode = new FrameNode(Opcodes.F_NEW, 0, null, 0, null);
+    FrameNode frameNode = new FrameNode(Opcodes.F_NEW, 0, null, 0, null, null);
     frameNode.type = type;
     frameNode.local = local == null ? null : Arrays.asList(local);
     frameNode.stack = stack == null ? null : Arrays.asList(stack);

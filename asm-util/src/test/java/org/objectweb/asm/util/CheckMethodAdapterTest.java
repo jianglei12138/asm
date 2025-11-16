@@ -43,14 +43,13 @@ import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.TypeReference;
-import org.objectweb.asm.test.AsmTest;
 
 /**
  * Unit tests for {@link CheckMethodAdapter}.
  *
  * @author Eric Bruneton
  */
-class CheckMethodAdapterTest extends AsmTest implements Opcodes {
+class CheckMethodAdapterTest implements Opcodes {
 
   private final CheckMethodAdapter checkMethodAdapter = new CheckMethodAdapter(null);
 
@@ -146,7 +145,7 @@ class CheckMethodAdapterTest extends AsmTest implements Opcodes {
     checkMethodAdapter.visitCode();
 
     Executable visitFrame =
-        () -> checkMethodAdapter.visitFrame(F_SAME, 1, new Object[] {INTEGER}, 0, null);
+        () -> checkMethodAdapter.visitFrame(F_SAME, 1, new Object[] {INTEGER}, 0, null, null);
 
     Exception exception = assertThrows(IllegalArgumentException.class, visitFrame);
     assertEquals("Invalid numLocal=1 for frame type 3", exception.getMessage());
@@ -157,7 +156,7 @@ class CheckMethodAdapterTest extends AsmTest implements Opcodes {
     checkMethodAdapter.visitCode();
 
     Executable visitFrame =
-        () -> checkMethodAdapter.visitFrame(F_SAME, 0, null, 1, new Object[] {INTEGER});
+        () -> checkMethodAdapter.visitFrame(F_SAME, 0, null, 1, new Object[] {INTEGER}, null);
 
     Exception exception = assertThrows(IllegalArgumentException.class, visitFrame);
     assertEquals("Invalid numStack=1 for frame type 3", exception.getMessage());
@@ -168,7 +167,7 @@ class CheckMethodAdapterTest extends AsmTest implements Opcodes {
     checkMethodAdapter.visitCode();
 
     Executable visitFrame =
-        () -> checkMethodAdapter.visitFrame(F_APPEND, 1, new Object[0], 0, null);
+        () -> checkMethodAdapter.visitFrame(F_APPEND, 1, new Object[0], 0, null, null);
 
     Exception exception = assertThrows(IllegalArgumentException.class, visitFrame);
     assertEquals("Array local[] is shorter than numLocal", exception.getMessage());
@@ -178,7 +177,8 @@ class CheckMethodAdapterTest extends AsmTest implements Opcodes {
   void testVisitFrame_illegalStackArray() {
     checkMethodAdapter.visitCode();
 
-    Executable visitFrame = () -> checkMethodAdapter.visitFrame(F_SAME1, 0, null, 1, new Object[0]);
+    Executable visitFrame =
+        () -> checkMethodAdapter.visitFrame(F_SAME1, 0, null, 1, new Object[0], null);
 
     Exception exception = assertThrows(IllegalArgumentException.class, visitFrame);
     assertEquals("Array stack[] is shorter than numStack", exception.getMessage());
@@ -189,7 +189,7 @@ class CheckMethodAdapterTest extends AsmTest implements Opcodes {
     checkMethodAdapter.visitCode();
 
     Executable visitFrame =
-        () -> checkMethodAdapter.visitFrame(F_FULL, 1, new Object[] {"LC;"}, 0, null);
+        () -> checkMethodAdapter.visitFrame(F_FULL, 1, new Object[] {"LC;"}, 0, null, null);
 
     Exception exception = assertThrows(IllegalArgumentException.class, visitFrame);
     assertEquals(
@@ -205,7 +205,9 @@ class CheckMethodAdapterTest extends AsmTest implements Opcodes {
         new Integer(0); // NOPMD(IntegerInstantiation): needed to build an invalid value.
 
     Executable visitFrame =
-        () -> checkMethodAdapter.visitFrame(F_FULL, 1, new Object[] {invalidFrameValue}, 0, null);
+        () ->
+            checkMethodAdapter.visitFrame(
+                F_FULL, 1, new Object[] {invalidFrameValue}, 0, null, null);
 
     Exception exception = assertThrows(IllegalArgumentException.class, visitFrame);
     assertEquals("Invalid stack frame value: 0", exception.getMessage());
@@ -217,7 +219,9 @@ class CheckMethodAdapterTest extends AsmTest implements Opcodes {
     checkMethodAdapter.visitInsn(NOP);
 
     Executable visitFrame =
-        () -> checkMethodAdapter.visitFrame(F_FULL, 1, new Object[] {Float.valueOf(0.0f)}, 0, null);
+        () ->
+            checkMethodAdapter.visitFrame(
+                F_FULL, 1, new Object[] {Float.valueOf(0.0f)}, 0, null, null);
 
     Exception exception = assertThrows(IllegalArgumentException.class, visitFrame);
     assertEquals("Invalid stack frame value: 0.0", exception.getMessage());
@@ -226,13 +230,63 @@ class CheckMethodAdapterTest extends AsmTest implements Opcodes {
   @Test
   void testVisitFrame_illegalMixedFrameTypes() {
     checkMethodAdapter.visitCode();
-    checkMethodAdapter.visitFrame(F_NEW, 0, null, 0, null);
+    checkMethodAdapter.visitFrame(F_NEW, 0, null, 0, null, null);
     checkMethodAdapter.visitInsn(NOP);
 
-    Executable visitFrame = () -> checkMethodAdapter.visitFrame(F_FULL, 0, null, 0, null);
+    Executable visitFrame = () -> checkMethodAdapter.visitFrame(F_FULL, 0, null, 0, null, null);
 
     Exception exception = assertThrows(IllegalArgumentException.class, visitFrame);
-    assertEquals("Expanded and compressed frames must not be mixed.", exception.getMessage());
+    assertEquals("Expanded and compressed frames must not be mixed", exception.getMessage());
+  }
+
+  @Test
+  void testVisitFrame_invalidVersionForUnsetFields() {
+    checkMethodAdapter.version = Opcodes.V26;
+    checkMethodAdapter.visitCode();
+
+    Executable visitFrame =
+        () -> checkMethodAdapter.visitFrame(F_FULL, 0, null, 0, null, new String[0]);
+
+    Exception exception = assertThrows(IllegalArgumentException.class, visitFrame);
+    assertEquals(
+        "visitFrame with unset fields can't be used prior to Java 27", exception.getMessage());
+  }
+
+  @Test
+  void testVisitFrame_invalidUnsetFieldsLength() {
+    checkMethodAdapter.version = Opcodes.V27;
+    checkMethodAdapter.visitCode();
+
+    Executable visitFrame =
+        () -> checkMethodAdapter.visitFrame(F_FULL, 0, null, 0, null, new String[] {"f"});
+
+    Exception exception = assertThrows(IllegalArgumentException.class, visitFrame);
+    assertEquals("Array unsetFields[] has a odd number of elements", exception.getMessage());
+  }
+
+  @Test
+  void testVisitFrame_invalidUnsetFieldName() {
+    checkMethodAdapter.version = Opcodes.V27;
+    checkMethodAdapter.visitCode();
+
+    Executable visitFrame =
+        () -> checkMethodAdapter.visitFrame(F_FULL, 0, null, 0, null, new String[] {"/", "I"});
+
+    Exception exception = assertThrows(IllegalArgumentException.class, visitFrame);
+    assertEquals(
+        "Invalid unset field name (must not contain . ; [ or /): /", exception.getMessage());
+  }
+
+  @Test
+  void testVisitFrame_invalidUnsetFieldDescriptor() {
+    checkMethodAdapter.version = Opcodes.V27;
+    checkMethodAdapter.visitCode();
+
+    Executable visitFrame =
+        () -> checkMethodAdapter.visitFrame(F_FULL, 0, null, 0, null, new String[] {"f", "i"});
+
+    Exception exception = assertThrows(IllegalArgumentException.class, visitFrame);
+    assertEquals("Invalid descriptor: i", exception.getMessage());
   }
 
   @Test
@@ -1125,10 +1179,10 @@ class CheckMethodAdapterTest extends AsmTest implements Opcodes {
     ClassWriter classWriter = new ClassWriter(ClassWriter.COMPUTE_MAXS);
     MethodVisitor methodVisitor =
         new CheckMethodAdapter.MethodWriterWrapper(
-            /* latest api = */ Opcodes.ASM9,
+            /* latest */ Opcodes.ASM10,
             /* version= */ Opcodes.V1_5,
             classWriter,
-            new MethodVisitor(/* latest api = */ Opcodes.ASM9) {});
+            new MethodVisitor(/* latest */ Opcodes.ASM10) {});
     MethodVisitor dataFlowCheckMethodAdapter =
         new CheckMethodAdapter(ACC_PUBLIC, "m", "(I)I", methodVisitor, Map.of());
     dataFlowCheckMethodAdapter.visitCode();
@@ -1146,10 +1200,10 @@ class CheckMethodAdapterTest extends AsmTest implements Opcodes {
     ClassWriter classWriter = new ClassWriter(ClassWriter.COMPUTE_FRAMES);
     MethodVisitor methodVisitor =
         new CheckMethodAdapter.MethodWriterWrapper(
-            /* latest api = */ Opcodes.ASM9,
+            /* latest */ Opcodes.ASM10,
             /* version= */ Opcodes.V1_5,
             classWriter,
-            new MethodVisitor(/* latest api = */ Opcodes.ASM9) {});
+            new MethodVisitor(/* latest */ Opcodes.ASM10) {});
     MethodVisitor dataFlowCheckMethodAdapter =
         new CheckMethodAdapter(ACC_PUBLIC, "m", "(I)I", methodVisitor, Map.of());
     dataFlowCheckMethodAdapter.visitCode();
@@ -1167,10 +1221,10 @@ class CheckMethodAdapterTest extends AsmTest implements Opcodes {
     ClassWriter classWriter = new ClassWriter(0);
     MethodVisitor methodVisitor =
         new CheckMethodAdapter.MethodWriterWrapper(
-            /* latest api = */ Opcodes.ASM9,
+            /* latest */ Opcodes.ASM10,
             /* version= */ Opcodes.V1_5,
             classWriter,
-            new MethodVisitor(/* latest api = */ Opcodes.ASM9) {});
+            new MethodVisitor(/* latest */ Opcodes.ASM10) {});
     MethodVisitor dataFlowCheckMethodAdapter =
         new CheckMethodAdapter(ACC_PUBLIC, "m", "(I)I", methodVisitor, Map.of());
     dataFlowCheckMethodAdapter.visitCode();
@@ -1192,10 +1246,10 @@ class CheckMethodAdapterTest extends AsmTest implements Opcodes {
     ClassWriter classWriter = new ClassWriter(ClassWriter.COMPUTE_FRAMES);
     MethodVisitor methodVisitor =
         new CheckMethodAdapter.MethodWriterWrapper(
-            /* latest api = */ Opcodes.ASM9,
+            /* latest */ Opcodes.ASM10,
             /* version= */ Opcodes.V1_7,
             classWriter,
-            new MethodVisitor(/* latest api = */ Opcodes.ASM9) {});
+            new MethodVisitor(/* latest */ Opcodes.ASM10) {});
     MethodVisitor dataFlowCheckMethodAdapter =
         new CheckMethodAdapter(ACC_PUBLIC, "m", "(I)I", methodVisitor, new HashMap<>());
     Label label = new Label();
@@ -1217,10 +1271,10 @@ class CheckMethodAdapterTest extends AsmTest implements Opcodes {
     ClassWriter classWriter = new ClassWriter(ClassWriter.COMPUTE_MAXS);
     MethodVisitor methodVisitor =
         new CheckMethodAdapter.MethodWriterWrapper(
-            /* latest api = */ Opcodes.ASM9,
+            /* latest */ Opcodes.ASM10,
             /* version= */ Opcodes.V1_7,
             classWriter,
-            new MethodVisitor(/* latest api = */ Opcodes.ASM9) {});
+            new MethodVisitor(/* latest */ Opcodes.ASM10) {});
     MethodVisitor dataFlowCheckMethodAdapter =
         new CheckMethodAdapter(ACC_PUBLIC, "m", "(I)I", methodVisitor, new HashMap<>());
     Label label = new Label();

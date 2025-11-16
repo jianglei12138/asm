@@ -1,0 +1,236 @@
+// class version 71.0 (71)
+// access flags 0x21
+public class jdk27/SmallFrames {
+
+
+  // access flags 0x8
+  static Ljava/lang/String; S
+
+  // access flags 0x0
+  J h
+
+  // access flags 0x800
+  strictfp I g
+
+  // access flags 0x800
+  strictfp I f
+
+  // access flags 0x0
+  <init>(I)V
+    ALOAD 0
+    ILOAD 1
+    IFLE L0
+    ICONST_1
+    GOTO L1
+   L0
+   FRAME SAME1 U
+    ICONST_M1
+   L1
+   FRAME FULL [U I] [U I]
+    ILOAD 1
+    IFLE L2
+    ILOAD 1
+    GOTO L3
+   L2
+   FRAME FULL [U I] [U I]
+    ILOAD 1
+    INEG
+   L3
+   FRAME FULL [U I] [U I I]
+    INVOKESPECIAL jdk27/SmallFrames.<init> (II)V
+    RETURN
+    MAXSTACK = 3
+    MAXLOCALS = 2
+
+  // access flags 0x0
+  <init>(S)V
+    ILOAD 1
+    IFLE L0
+    ALOAD 0
+    ICONST_0
+    PUTFIELD jdk27/SmallFrames.f : I
+    GOTO L1
+   L0
+   FRAME SAME
+    ALOAD 0
+    ICONST_0
+    PUTFIELD jdk27/SmallFrames.g : I
+    GOTO L2
+   L1
+   FRAME SAME [g I]
+    GOTO L3
+   L2
+   FRAME SAME [f I]
+    GOTO L3
+   L3
+   FRAME SAME [g I f I]
+    ALOAD 0
+    ICONST_0
+    INVOKESPECIAL jdk27/SmallFrames.<init> (I)V
+    RETURN
+    MAXSTACK = 2
+    MAXLOCALS = 2
+
+  // access flags 0x0
+  <init>(II)V
+    ALOAD 0
+    ILOAD 1
+    IFLE L0
+    ILOAD 1
+    GOTO L1
+   L0
+   FRAME SAME1 U
+    ILOAD 2
+   L1
+   FRAME FULL [U I I] [U I]
+    PUTFIELD jdk27/SmallFrames.f : I
+    ALOAD 0
+    ILOAD 1
+    IFLE L2
+    ILOAD 2
+    GOTO L3
+   L2
+   FRAME SAME1 U [g I]
+    ILOAD 1
+   L3
+   FRAME FULL [U I I] [U I]
+    PUTFIELD jdk27/SmallFrames.g : I
+    ALOAD 0
+    INVOKESPECIAL java/lang/Object.<init> ()V
+    RETURN
+    MAXSTACK = 2
+    MAXLOCALS = 3
+
+  // access flags 0x0
+  <init>(J)V
+    GOTO L0
+   L1
+   FRAME FULL [jdk27/SmallFrames J] []
+    RETURN
+   L2
+   FRAME FULL [U J] []
+    ALOAD 0
+    INVOKESPECIAL java/lang/Object.<init> ()V
+    GOTO L1
+   L0
+   FRAME SAME [g I f I]
+    ALOAD 0
+    ICONST_0
+    PUTFIELD jdk27/SmallFrames.f : I
+    ALOAD 0
+    ICONST_0
+    PUTFIELD jdk27/SmallFrames.g : I
+    GOTO L2
+    MAXSTACK = 2
+    MAXLOCALS = 3
+
+  // access flags 0x0
+  <init>(III)V
+    TRYCATCHBLOCK L0 L1 L1 null
+   L0
+    ALOAD 0
+    ILOAD 1
+    PUTFIELD jdk27/SmallFrames.f : I
+    ALOAD 0
+    ILOAD 2
+    PUTFIELD jdk27/SmallFrames.g : I
+    ALOAD 0
+    INVOKESPECIAL java/lang/Object.<init> ()V
+    RETURN
+   L1
+   FRAME FULL [T I I I] [java/lang/Throwable]
+    ATHROW
+    MAXSTACK = 2
+    MAXLOCALS = 4
+
+  // access flags 0x0
+  <init>()V
+    GOTO L0
+   L1
+   FRAME SAME []
+    ALOAD 0
+    INVOKESPECIAL java/lang/Object.<init> ()V
+    RETURN
+   L0
+   FRAME SAME [g I f I]
+    ALOAD 0
+    ICONST_0
+    PUTFIELD jdk27/SmallFrames.f : I
+    ALOAD 0
+    ICONST_0
+    PUTFIELD jdk27/SmallFrames.g : I
+    GOTO L1
+    MAXSTACK = 2
+    MAXLOCALS = 1
+
+  // access flags 0x0
+  <init>(Z)V
+    GOTO L0
+   L1
+   FRAME FULL [jdk27/SmallFrames I] []
+    RETURN
+   L0
+   FRAME FULL [U I] [] [g I f I]
+    ALOAD 0
+    ICONST_0
+    PUTFIELD jdk27/SmallFrames.f : I
+    ALOAD 0
+    ICONST_0
+    PUTFIELD jdk27/SmallFrames.g : I
+    ALOAD 0
+    INVOKESPECIAL java/lang/Object.<init> ()V
+    GOTO L1
+    MAXSTACK = 2
+    MAXLOCALS = 2
+
+  // access flags 0x0
+  <init>(B)V
+    GOTO L0
+   L1
+   FRAME SAME
+    ALOAD 0
+    ICONST_0
+    PUTFIELD jdk27/SmallFrames.f : I
+    ALOAD 0
+    ICONST_0
+    PUTFIELD jdk27/SmallFrames.g : I
+    ALOAD 0
+    INVOKESPECIAL java/lang/Object.<init> ()V
+    RETURN
+   L0
+   FRAME SAME
+    NEW jdk27/SmallFrames
+    DUP
+    INVOKESPECIAL jdk27/SmallFrames.<init> ()V
+    DUP
+    ICONST_1
+    PUTFIELD jdk27/SmallFrames.f : I
+    ICONST_1
+    PUTFIELD jdk27/SmallFrames.g : I
+    GOTO L1
+    MAXSTACK = 3
+    MAXLOCALS = 2
+
+  // access flags 0x8
+  static new()Ljdk27/SmallFrames;
+    GOTO L0
+   L1
+   FRAME APPEND [jdk27/SmallFrames]
+    ALOAD 0
+    ARETURN
+   L0
+   FRAME CHOP 1
+    NEW jdk27/SmallFrames
+    DUP
+    INVOKESPECIAL jdk27/SmallFrames.<init> ()V
+    DUP
+    ICONST_1
+    PUTFIELD jdk27/SmallFrames.f : I
+    DUP
+    ICONST_1
+    PUTFIELD jdk27/SmallFrames.g : I
+    ASTORE 0
+    GOTO L1
+    MAXSTACK = 3
+    MAXLOCALS = 1
+}

@@ -123,7 +123,7 @@ public class CheckSignatureAdapter extends SignatureVisitor {
    *     null}.
    */
   public CheckSignatureAdapter(final int type, final SignatureVisitor signatureVisitor) {
-    this(/* latest api = */ Opcodes.ASM9, type, signatureVisitor);
+    this(/* latest api = */ Opcodes.ASM10, type, signatureVisitor);
   }
 
   /**

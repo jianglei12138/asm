@@ -38,14 +38,13 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.objectweb.asm.signature.SignatureReader;
 import org.objectweb.asm.signature.SignatureVisitor;
 import org.objectweb.asm.signature.SignatureWriter;
-import org.objectweb.asm.test.AsmTest;
 
 /**
  * Unit tests for {@link CheckSignatureAdapter}.
  *
  * @author Eric Bruneton
  */
-class CheckSignatureAdapterTest extends AsmTest {
+class CheckSignatureAdapterTest {
 
   @Test
   void testVisitFormalTypeParameter_classSignature_illegalState() {

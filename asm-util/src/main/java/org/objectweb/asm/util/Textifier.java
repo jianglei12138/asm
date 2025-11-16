@@ -115,7 +115,7 @@ public class Textifier extends Printer {
    * @throws IllegalStateException If a subclass calls this constructor.
    */
   public Textifier() {
-    this(/* latest api = */ Opcodes.ASM9);
+    this(/* latest api = */ Opcodes.ASM10);
     if (getClass() != Textifier.class) {
       throw new IllegalStateException();
     }
@@ -831,7 +831,8 @@ public class Textifier extends Printer {
       final int numLocal,
       final Object[] local,
       final int numStack,
-      final Object[] stack) {
+      final Object[] stack,
+      final String[] unsetFields) {
     stringBuilder.setLength(0);
     stringBuilder.append(ltab);
     stringBuilder.append("FRAME ");
@@ -861,6 +862,20 @@ public class Textifier extends Printer {
         break;
       default:
         throw new IllegalArgumentException();
+    }
+    if (unsetFields != null) {
+      stringBuilder.append(" [");
+      for (int i = 0; i < unsetFields.length; ++i) {
+        if (i > 0) {
+          stringBuilder.append(' ');
+        }
+        if (i % 2 == 0) {
+          stringBuilder.append(unsetFields[i]);
+        } else {
+          appendDescriptor(FIELD_DESCRIPTOR, unsetFields[i]);
+        }
+      }
+      stringBuilder.append(']');
     }
     stringBuilder.append('\n');
     text.add(stringBuilder.toString());

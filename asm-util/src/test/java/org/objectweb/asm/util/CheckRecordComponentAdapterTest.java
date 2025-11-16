@@ -34,14 +34,13 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.objectweb.asm.TypeReference;
-import org.objectweb.asm.test.AsmTest;
 
 /**
  * Unit tests for {@link CheckRecordComponentAdapter}.
  *
  * @author Eric Bruneton
  */
-class CheckRecordComponentAdapterTest extends AsmTest {
+class CheckRecordComponentAdapterTest {
 
   @Test
   void testConstructor() {

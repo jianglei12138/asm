@@ -1,0 +1,1042 @@
+// class version 71.0 (71)
+// access flags 0x21
+public class jdk27/LargeFrames {
+
+
+  // access flags 0x8
+  static Ljava/lang/String; S
+
+  // access flags 0x0
+  J h
+
+  // access flags 0x800
+  strictfp I g
+
+  // access flags 0x800
+  strictfp I g00
+
+  // access flags 0x800
+  strictfp I g01
+
+  // access flags 0x800
+  strictfp I g02
+
+  // access flags 0x800
+  strictfp I g03
+
+  // access flags 0x800
+  strictfp I g04
+
+  // access flags 0x800
+  strictfp I g05
+
+  // access flags 0x800
+  strictfp I g06
+
+  // access flags 0x800
+  strictfp I g07
+
+  // access flags 0x800
+  strictfp I g08
+
+  // access flags 0x800
+  strictfp I g09
+
+  // access flags 0x800
+  strictfp I g10
+
+  // access flags 0x800
+  strictfp I g11
+
+  // access flags 0x800
+  strictfp I g12
+
+  // access flags 0x800
+  strictfp I g13
+
+  // access flags 0x800
+  strictfp I g14
+
+  // access flags 0x800
+  strictfp I g15
+
+  // access flags 0x800
+  strictfp I g16
+
+  // access flags 0x800
+  strictfp I g17
+
+  // access flags 0x800
+  strictfp I g18
+
+  // access flags 0x800
+  strictfp I g19
+
+  // access flags 0x800
+  strictfp I g20
+
+  // access flags 0x800
+  strictfp I g21
+
+  // access flags 0x800
+  strictfp I g22
+
+  // access flags 0x800
+  strictfp I g23
+
+  // access flags 0x800
+  strictfp I g24
+
+  // access flags 0x800
+  strictfp I g25
+
+  // access flags 0x800
+  strictfp I g26
+
+  // access flags 0x800
+  strictfp I g27
+
+  // access flags 0x800
+  strictfp I g28
+
+  // access flags 0x800
+  strictfp I g29
+
+  // access flags 0x800
+  strictfp I g30
+
+  // access flags 0x800
+  strictfp I g31
+
+  // access flags 0x800
+  strictfp I g32
+
+  // access flags 0x800
+  strictfp I f
+
+  // access flags 0x800
+  strictfp I f00
+
+  // access flags 0x800
+  strictfp I f01
+
+  // access flags 0x800
+  strictfp I f02
+
+  // access flags 0x800
+  strictfp I f03
+
+  // access flags 0x800
+  strictfp I f04
+
+  // access flags 0x800
+  strictfp I f05
+
+  // access flags 0x800
+  strictfp I f06
+
+  // access flags 0x800
+  strictfp I f07
+
+  // access flags 0x800
+  strictfp I f08
+
+  // access flags 0x800
+  strictfp I f09
+
+  // access flags 0x800
+  strictfp I f10
+
+  // access flags 0x800
+  strictfp I f11
+
+  // access flags 0x800
+  strictfp I f12
+
+  // access flags 0x800
+  strictfp I f13
+
+  // access flags 0x800
+  strictfp I f14
+
+  // access flags 0x800
+  strictfp I f15
+
+  // access flags 0x800
+  strictfp I f16
+
+  // access flags 0x800
+  strictfp I f17
+
+  // access flags 0x800
+  strictfp I f18
+
+  // access flags 0x800
+  strictfp I f19
+
+  // access flags 0x800
+  strictfp I f20
+
+  // access flags 0x800
+  strictfp I f21
+
+  // access flags 0x800
+  strictfp I f22
+
+  // access flags 0x800
+  strictfp I f23
+
+  // access flags 0x800
+  strictfp I f24
+
+  // access flags 0x800
+  strictfp I f25
+
+  // access flags 0x800
+  strictfp I f26
+
+  // access flags 0x800
+  strictfp I f27
+
+  // access flags 0x800
+  strictfp I f28
+
+  // access flags 0x800
+  strictfp I f29
+
+  // access flags 0x800
+  strictfp I f30
+
+  // access flags 0x800
+  strictfp I f31
+
+  // access flags 0x800
+  strictfp I f32
+
+  // access flags 0x0
+  <init>(I)V
+    ALOAD 0
+    ILOAD 1
+    IFLE L0
+    ICONST_1
+    GOTO L1
+   L0
+   FRAME SAME1 U
+    ICONST_M1
+   L1
+   FRAME FULL [U I] [U I]
+    ILOAD 1
+    IFLE L2
+    ILOAD 1
+    GOTO L3
+   L2
+   FRAME FULL [U I] [U I]
+    ILOAD 1
+    INEG
+   L3
+   FRAME FULL [U I] [U I I]
+    INVOKESPECIAL jdk27/LargeFrames.<init> (II)V
+    RETURN
+    MAXSTACK = 3
+    MAXLOCALS = 2
+
+  // access flags 0x0
+  <init>(II)V
+    ALOAD 0
+    ILOAD 1
+    IFLE L0
+    ILOAD 1
+    GOTO L1
+   L0
+   FRAME SAME1 U
+    ILOAD 2
+   L1
+   FRAME FULL [U I I] [U I]
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f00 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f01 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f02 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f03 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f04 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f05 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f06 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f07 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f08 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f09 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f10 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f11 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f12 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f13 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f14 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f15 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f16 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f17 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f18 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f19 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f20 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f21 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f22 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f23 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f24 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f25 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f26 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f27 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f28 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f29 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f30 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f31 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f32 : I
+    PUTFIELD jdk27/LargeFrames.f : I
+    ALOAD 0
+    ILOAD 1
+    IFLE L2
+    ILOAD 2
+    GOTO L3
+   L2
+   FRAME SAME1 U [g I g00 I g01 I g02 I g03 I g04 I g05 I g06 I g07 I g08 I g09 I g10 I g11 I g12 I g13 I g14 I g15 I g16 I g17 I g18 I g19 I g20 I g21 I g22 I g23 I g24 I g25 I g26 I g27 I g28 I g29 I g30 I g31 I g32 I]
+    ILOAD 1
+   L3
+   FRAME FULL [U I I] [U I]
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g00 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g01 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g02 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g03 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g04 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g05 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g06 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g07 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g08 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g09 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g10 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g11 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g12 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g13 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g14 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g15 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g16 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g17 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g18 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g19 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g20 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g21 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g22 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g23 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g24 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g25 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g26 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g27 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g28 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g29 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g30 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g31 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g32 : I
+    PUTFIELD jdk27/LargeFrames.g : I
+    ALOAD 0
+    INVOKESPECIAL java/lang/Object.<init> ()V
+    RETURN
+    MAXSTACK = 4
+    MAXLOCALS = 3
+
+  // access flags 0x0
+  <init>(III)V
+    TRYCATCHBLOCK L0 L1 L1 null
+   L0
+    ALOAD 0
+    ILOAD 1
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f00 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f01 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f02 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f03 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f04 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f05 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f06 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f07 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f08 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f09 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f10 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f11 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f12 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f13 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f14 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f15 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f16 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f17 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f18 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f19 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f20 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f21 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f22 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f23 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f24 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f25 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f26 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f27 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f28 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f29 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f30 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f31 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f32 : I
+    PUTFIELD jdk27/LargeFrames.f : I
+    ALOAD 0
+    ILOAD 2
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g00 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g01 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g02 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g03 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g04 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g05 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g06 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g07 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g08 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g09 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g10 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g11 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g12 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g13 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g14 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g15 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g16 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g17 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g18 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g19 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g20 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g21 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g22 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g23 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g24 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g25 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g26 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g27 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g28 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g29 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g30 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g31 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g32 : I
+    PUTFIELD jdk27/LargeFrames.g : I
+    ALOAD 0
+    INVOKESPECIAL java/lang/Object.<init> ()V
+    RETURN
+   L1
+   FRAME FULL [T I I I] [java/lang/Throwable]
+    ATHROW
+    MAXSTACK = 4
+    MAXLOCALS = 4
+
+  // access flags 0x0
+  <init>()V
+    GOTO L0
+   L1
+   FRAME SAME []
+    ALOAD 0
+    INVOKESPECIAL java/lang/Object.<init> ()V
+    RETURN
+   L0
+   FRAME SAME [g I g00 I g01 I g02 I g03 I g04 I g05 I g06 I g07 I g08 I g09 I g10 I g11 I g12 I g13 I g14 I g15 I g16 I g17 I g18 I g19 I g20 I g21 I g22 I g23 I g24 I g25 I g26 I g27 I g28 I g29 I g30 I g31 I g32 I f I f00 I f01 I f02 I f03 I f04 I f05 I f06 I f07 I f08 I f09 I f10 I f11 I f12 I f13 I f14 I f15 I f16 I f17 I f18 I f19 I f20 I f21 I f22 I f23 I f24 I f25 I f26 I f27 I f28 I f29 I f30 I f31 I f32 I]
+    ALOAD 0
+    ICONST_0
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f00 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f01 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f02 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f03 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f04 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f05 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f06 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f07 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f08 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f09 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f10 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f11 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f12 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f13 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f14 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f15 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f16 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f17 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f18 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f19 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f20 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f21 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f22 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f23 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f24 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f25 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f26 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f27 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f28 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f29 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f30 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f31 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f32 : I
+    PUTFIELD jdk27/LargeFrames.f : I
+    ALOAD 0
+    ICONST_0
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g00 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g01 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g02 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g03 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g04 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g05 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g06 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g07 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g08 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g09 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g10 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g11 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g12 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g13 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g14 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g15 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g16 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g17 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g18 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g19 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g20 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g21 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g22 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g23 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g24 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g25 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g26 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g27 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g28 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g29 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g30 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g31 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g32 : I
+    PUTFIELD jdk27/LargeFrames.g : I
+    GOTO L1
+    MAXSTACK = 4
+    MAXLOCALS = 1
+
+  // access flags 0x0
+  <init>(Z)V
+    GOTO L0
+   L1
+   FRAME FULL [jdk27/LargeFrames I] []
+    RETURN
+   L0
+   FRAME FULL [U I] [] [g I g00 I g01 I g02 I g03 I g04 I g05 I g06 I g07 I g08 I g09 I g10 I g11 I g12 I g13 I g14 I g15 I g16 I g17 I g18 I g19 I g20 I g21 I g22 I g23 I g24 I g25 I g26 I g27 I g28 I g29 I g30 I g31 I g32 I f I f00 I f01 I f02 I f03 I f04 I f05 I f06 I f07 I f08 I f09 I f10 I f11 I f12 I f13 I f14 I f15 I f16 I f17 I f18 I f19 I f20 I f21 I f22 I f23 I f24 I f25 I f26 I f27 I f28 I f29 I f30 I f31 I f32 I]
+    ALOAD 0
+    ICONST_0
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f00 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f01 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f02 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f03 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f04 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f05 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f06 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f07 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f08 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f09 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f10 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f11 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f12 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f13 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f14 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f15 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f16 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f17 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f18 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f19 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f20 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f21 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f22 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f23 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f24 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f25 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f26 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f27 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f28 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f29 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f30 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f31 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f32 : I
+    PUTFIELD jdk27/LargeFrames.f : I
+    ALOAD 0
+    ICONST_0
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g00 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g01 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g02 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g03 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g04 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g05 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g06 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g07 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g08 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g09 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g10 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g11 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g12 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g13 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g14 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g15 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g16 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g17 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g18 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g19 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g20 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g21 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g22 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g23 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g24 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g25 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g26 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g27 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g28 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g29 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g30 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g31 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g32 : I
+    PUTFIELD jdk27/LargeFrames.g : I
+    ALOAD 0
+    INVOKESPECIAL java/lang/Object.<init> ()V
+    GOTO L1
+    MAXSTACK = 4
+    MAXLOCALS = 2
+
+  // access flags 0x0
+  <init>(B)V
+    GOTO L0
+   L1
+   FRAME SAME
+    ALOAD 0
+    ICONST_0
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f00 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f01 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f02 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f03 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f04 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f05 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f06 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f07 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f08 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f09 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f10 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f11 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f12 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f13 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f14 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f15 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f16 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f17 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f18 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f19 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f20 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f21 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f22 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f23 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f24 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f25 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f26 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f27 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f28 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f29 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f30 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f31 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.f32 : I
+    PUTFIELD jdk27/LargeFrames.f : I
+    ALOAD 0
+    ICONST_0
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g00 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g01 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g02 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g03 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g04 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g05 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g06 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g07 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g08 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g09 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g10 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g11 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g12 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g13 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g14 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g15 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g16 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g17 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g18 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g19 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g20 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g21 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g22 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g23 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g24 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g25 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g26 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g27 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g28 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g29 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g30 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g31 : I
+    DUP2
+    PUTFIELD jdk27/LargeFrames.g32 : I
+    PUTFIELD jdk27/LargeFrames.g : I
+    ALOAD 0
+    INVOKESPECIAL java/lang/Object.<init> ()V
+    RETURN
+   L0
+   FRAME SAME
+    NEW jdk27/LargeFrames
+    DUP
+    INVOKESPECIAL jdk27/LargeFrames.<init> ()V
+    DUP
+    ICONST_1
+    PUTFIELD jdk27/LargeFrames.f : I
+    ICONST_1
+    PUTFIELD jdk27/LargeFrames.g : I
+    GOTO L1
+    MAXSTACK = 4
+    MAXLOCALS = 2
+
+  // access flags 0x8
+  static new()Ljdk27/LargeFrames;
+    GOTO L0
+   L1
+   FRAME APPEND [jdk27/LargeFrames]
+    ALOAD 0
+    ARETURN
+   L0
+   FRAME CHOP 1
+    NEW jdk27/LargeFrames
+    DUP
+    INVOKESPECIAL jdk27/LargeFrames.<init> ()V
+    DUP
+    ICONST_1
+    PUTFIELD jdk27/LargeFrames.f : I
+    DUP
+    ICONST_1
+    PUTFIELD jdk27/LargeFrames.g : I
+    ASTORE 0
+    GOTO L1
+    MAXSTACK = 3
+    MAXLOCALS = 1
+}

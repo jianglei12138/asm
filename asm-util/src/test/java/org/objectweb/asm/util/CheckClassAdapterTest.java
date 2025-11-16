@@ -47,7 +47,7 @@ import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.test.AsmTest;
+import org.objectweb.asm.test.AsmTest2;
 import org.objectweb.asm.test.ClassFile;
 import org.objectweb.asm.tree.analysis.AnalyzerException;
 
@@ -56,7 +56,7 @@ import org.objectweb.asm.tree.analysis.AnalyzerException;
  *
  * @author Eric Bruneton
  */
-class CheckClassAdapterTest extends AsmTest implements Opcodes {
+class CheckClassAdapterTest extends AsmTest2 implements Opcodes {
 
   private static final String EXPECTED_USAGE =
       "Verifies the given class.\n"
@@ -301,6 +301,20 @@ class CheckClassAdapterTest extends AsmTest implements Opcodes {
   }
 
   @Test
+  void testVisitField_illegalState() {
+    CheckClassAdapter checkClassAdapter = new CheckClassAdapter(null);
+    checkClassAdapter.visit(V1_1, ACC_PUBLIC, "C", null, "java/lang/Object", null);
+    checkClassAdapter.visitMethod(ACC_PUBLIC, "<init>", "()V", null, null);
+
+    Executable visitField =
+        () -> checkClassAdapter.visitField(ACC_STRICT_INIT, "i", "I", null, null);
+
+    Exception exception = assertThrows(IllegalStateException.class, visitField);
+    assertEquals(
+        "ACC_SRICT_INIT fields must be visited before constructors", exception.getMessage());
+  }
+
+  @Test
   void testVisitField_illegalAccessFlagSet() {
     CheckClassAdapter checkClassAdapter = new CheckClassAdapter(null);
     checkClassAdapter.visit(V1_1, ACC_PUBLIC, "C", null, "java/lang/Object", null);
@@ -496,8 +510,7 @@ class CheckClassAdapterTest extends AsmTest implements Opcodes {
     byte[] classFile = classParameter.getBytes();
     ClassReader classReader = new ClassReader(classFile);
     ClassWriter classWriter = new ClassWriter(0);
-    ClassVisitor noOpClassVisitor =
-        new ClassVisitor(/* latest */ Opcodes.ASM10_EXPERIMENTAL, classWriter) {};
+    ClassVisitor noOpClassVisitor = new ClassVisitor(/* latest */ Opcodes.ASM10, classWriter) {};
     ClassVisitor classVisitor = new CheckClassAdapter(apiParameter.value(), noOpClassVisitor, true);
 
     Executable accept = () -> classReader.accept(classVisitor, attributes(), 0);
@@ -532,9 +545,7 @@ class CheckClassAdapterTest extends AsmTest implements Opcodes {
     ClassReader classReader = new ClassReader(classFile);
     ClassVisitor classVisitor =
         new CheckClassAdapter(
-            apiParameter.value(),
-            new ClassVisitor(/* latest */ Opcodes.ASM10_EXPERIMENTAL, null) {},
-            true) {};
+            apiParameter.value(), new ClassVisitor(/* latest */ Opcodes.ASM10, null) {}, true) {};
 
     Executable accept = () -> classReader.accept(classVisitor, attributes(), 0);
 

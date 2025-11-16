@@ -55,7 +55,7 @@ public class CheckRecordComponentAdapter extends RecordComponentVisitor {
    * @throws IllegalStateException If a subclass calls this constructor.
    */
   public CheckRecordComponentAdapter(final RecordComponentVisitor recordComponentVisitor) {
-    this(/* latest api =*/ Opcodes.ASM9, recordComponentVisitor);
+    this(/* latest api =*/ Opcodes.ASM10, recordComponentVisitor);
     if (getClass() != CheckRecordComponentAdapter.class) {
       throw new IllegalStateException();
     }
