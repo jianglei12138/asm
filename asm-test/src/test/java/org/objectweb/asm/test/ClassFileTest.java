@@ -19,7 +19,7 @@ import org.junit.jupiter.params.provider.MethodSource;
  *
  * @author Eric Bruneton
  */
-class ClassFileTest extends AsmTest {
+class ClassFileTest extends AsmTest2 {
 
   @Test
   void testGetConstantPoolDump() {

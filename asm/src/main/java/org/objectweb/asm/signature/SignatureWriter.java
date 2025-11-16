@@ -75,7 +75,7 @@ public class SignatureWriter extends SignatureVisitor {
   }
 
   private SignatureWriter(final StringBuilder stringBuilder) {
-    super(/* latest api =*/ Opcodes.ASM9);
+    super(/* latest api =*/ Opcodes.ASM10);
     this.stringBuilder = stringBuilder;
   }
 

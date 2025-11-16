@@ -31,14 +31,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.objectweb.asm.test.AsmTest;
+import org.objectweb.asm.test.AsmTest2;
 
 /**
  * SignatureWriter tests.
  *
  * @author Eric Bruneton
  */
-class SignatureWriterTest extends AsmTest {
+class SignatureWriterTest extends AsmTest2 {
 
   @ParameterizedTest
   @MethodSource({

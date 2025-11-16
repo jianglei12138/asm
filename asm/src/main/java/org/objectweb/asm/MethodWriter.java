@@ -27,6 +27,8 @@
 // THE POSSIBILITY OF SUCH DAMAGE.
 package org.objectweb.asm;
 
+import java.util.Arrays;
+
 /**
  * A {@link MethodVisitor} that generates a corresponding 'method_info' structure, as defined in the
  * Java Virtual Machine Specification (JVMS).
@@ -530,13 +532,16 @@ final class MethodWriter extends MethodVisitor {
 
   /**
    * The current stack map frame. The first element contains the bytecode offset of the instruction
-   * to which the frame corresponds, the second element is the number of locals and the third one is
-   * the number of stack elements. The local variables start at index 3 and are followed by the
-   * operand stack elements. In summary frame[0] = offset, frame[1] = numLocal, frame[2] = numStack.
-   * Local variables and operand stack entries contain abstract types, as defined in {@link Frame},
-   * but restricted to {@link Frame#CONSTANT_KIND}, {@link Frame#REFERENCE_KIND}, {@link
-   * Frame#UNINITIALIZED_KIND} or {@link Frame#FORWARD_UNINITIALIZED_KIND} abstract types. Long and
-   * double types use only one array entry.
+   * to which the frame corresponds, the second element is the number of locals, the third one is
+   * the number of stack elements, and the fourth one the number of unset fields (or -1 for a
+   * {@literal null} list of unset fields). The local variables start at index 4 and are followed by
+   * the operand stack elements, and then by the unset fields. In summary frame[0] = offset,
+   * frame[1] = numLocal, frame[2] = numStack, frame[3] = numUnsetFields. Local variables and
+   * operand stack entries contain abstract types, as defined in {@link Frame}, but restricted to
+   * {@link Frame#CONSTANT_KIND}, {@link Frame#REFERENCE_KIND}, {@link Frame#UNINITIALIZED_KIND} or
+   * {@link Frame#FORWARD_UNINITIALIZED_KIND} abstract types. Long and double types use only one
+   * array entry. Unset field entries are indices in the strict init field table of the {@link
+   * SymbolTable}, sorted in increasing order and without duplicates.
    */
   private int[] currentFrame;
 
@@ -594,9 +599,18 @@ final class MethodWriter extends MethodVisitor {
       final String signature,
       final String[] exceptions,
       final int compute) {
-    super(/* latest api = */ Opcodes.ASM9);
+    super(/* latest api = */ Opcodes.ASM10);
     this.symbolTable = symbolTable;
-    this.accessFlags = "<init>".equals(name) ? access | Constants.ACC_CONSTRUCTOR : access;
+    int flags = 0;
+    if ("<init>".equals(name)) {
+      flags = Constants.ACC_CONSTRUCTOR;
+      if (symbolTable.getMajorVersion() >= Opcodes.V27
+          && symbolTable.getStrictInitFieldCount() > 0
+          && !symbolTable.getClassName().equals("java/lang/Object")) {
+        flags |= Constants.ACC_STRICT_INIT_CONSTRUCTOR;
+      }
+    }
+    this.accessFlags = access | flags;
     this.nameIndex = symbolTable.addConstantUtf8(name);
     this.name = name;
     this.descriptorIndex = symbolTable.addConstantUtf8(descriptor);
@@ -735,7 +749,8 @@ final class MethodWriter extends MethodVisitor {
       final int numLocal,
       final Object[] local,
       final int numStack,
-      final Object[] stack) {
+      final Object[] stack,
+      final String[] unsetFields) {
     if (compute == COMPUTE_ALL_FRAMES) {
       return;
     }
@@ -752,7 +767,7 @@ final class MethodWriter extends MethodVisitor {
       } else {
         if (type == Opcodes.F_NEW) {
           currentBasicBlock.frame.setInputFrameFromApiFormat(
-              symbolTable, numLocal, local, numStack, stack);
+              symbolTable, numLocal, local, numStack, stack, unsetFields);
         }
         // If type is not F_NEW then it is F_INSERT by hypothesis, and currentBlock.frame contains
         // the stack map frame at the current instruction, computed from the last F_NEW frame and
@@ -762,18 +777,36 @@ final class MethodWriter extends MethodVisitor {
     } else if (type == Opcodes.F_NEW) {
       if (previousFrame == null) {
         int argumentsSize = Type.getArgumentsAndReturnSizes(descriptor) >> 2;
-        Frame implicitFirstFrame = new Frame(new Label());
+        Frame implicitFirstFrame =
+            new Frame(new Label(), (accessFlags & Constants.ACC_STRICT_INIT_CONSTRUCTOR) != 0);
         implicitFirstFrame.setInputFrameFromDescriptor(
             symbolTable, accessFlags, descriptor, argumentsSize);
         implicitFirstFrame.accept(this);
       }
       currentLocals = numLocal;
-      int frameIndex = visitFrameStart(code.length, numLocal, numStack);
+      int numUnsetFields = unsetFields != null ? unsetFields.length / 2 : -1;
+      int frameIndex = visitFrameStart(code.length, numLocal, numStack, numUnsetFields);
       for (int i = 0; i < numLocal; ++i) {
         currentFrame[frameIndex++] = Frame.getAbstractTypeFromApiFormat(symbolTable, local[i]);
       }
       for (int i = 0; i < numStack; ++i) {
         currentFrame[frameIndex++] = Frame.getAbstractTypeFromApiFormat(symbolTable, stack[i]);
+      }
+      int firstUnsetField = frameIndex;
+      for (int i = 0, n = 2 * numUnsetFields; i < n; i += 2) {
+        currentFrame[frameIndex++] =
+            symbolTable.getStrictInitField(unsetFields[i], unsetFields[i + 1]).index;
+      }
+      Arrays.sort(currentFrame, firstUnsetField, frameIndex);
+      if (numUnsetFields > 1) {
+        // Remove duplicate unset field indices, if any.
+        frameIndex = firstUnsetField;
+        for (int i = 1; i < numUnsetFields; ++i) {
+          if (currentFrame[firstUnsetField + i] != currentFrame[frameIndex]) {
+            currentFrame[++frameIndex] = currentFrame[firstUnsetField + i];
+          }
+        }
+        currentFrame[3] = frameIndex - firstUnsetField + 1;
       }
       visitFrameEnd();
     } else {
@@ -794,7 +827,14 @@ final class MethodWriter extends MethodVisitor {
           }
         }
       }
-
+      if (unsetFields != null) {
+        int numUnsetFields = unsetFields.length / 2;
+        stackMapTableEntries.putByte(Frame.EARLY_LARVAL).putShort(numUnsetFields);
+        for (int i = 0, n = 2 * numUnsetFields; i < n; i += 2) {
+          stackMapTableEntries.putShort(
+              symbolTable.addConstantNameAndType(unsetFields[i], unsetFields[i + 1]));
+        }
+      }
       switch (type) {
         case Opcodes.F_FULL:
           currentLocals = numLocal;
@@ -1241,7 +1281,7 @@ final class MethodWriter extends MethodVisitor {
       // Make it the new current basic block.
       currentBasicBlock = label;
       // Here label.frame should be null.
-      label.frame = new Frame(label);
+      label.frame = new Frame(label, (accessFlags & Constants.ACC_STRICT_INIT_CONSTRUCTOR) != 0);
     } else if (compute == COMPUTE_INSERTED_FRAMES) {
       if (currentBasicBlock == null) {
         // This case should happen only once, for the visitLabel call in the constructor. Indeed, if
@@ -1642,7 +1682,9 @@ final class MethodWriter extends MethodVisitor {
           code.data[endOffset] = (byte) Opcodes.ATHROW;
           // Emit a frame for this unreachable block, with no local and a Throwable on the stack
           // (so that the ATHROW could consume this Throwable if it were reachable).
-          int frameIndex = visitFrameStart(startOffset, /* numLocal= */ 0, /* numStack= */ 1);
+          int frameIndex =
+              visitFrameStart(
+                  startOffset, /* numLocal= */ 0, /* numStack= */ 1, /* numUnsetFields= */ 0);
           currentFrame[frameIndex] =
               Frame.getAbstractTypeFromInternalName(symbolTable, "java/lang/Throwable");
           visitFrameEnd();
@@ -1795,7 +1837,8 @@ final class MethodWriter extends MethodVisitor {
   private void endCurrentBasicBlockWithNoSuccessor() {
     if (compute == COMPUTE_ALL_FRAMES) {
       Label nextBasicBlock = new Label();
-      nextBasicBlock.frame = new Frame(nextBasicBlock);
+      nextBasicBlock.frame =
+          new Frame(nextBasicBlock, (accessFlags & Constants.ACC_STRICT_INIT_CONSTRUCTOR) != 0);
       nextBasicBlock.resolve(code.data, stackMapTableEntries, code.length);
       lastBasicBlock.nextBasicBlock = nextBasicBlock;
       lastBasicBlock = nextBasicBlock;
@@ -1816,27 +1859,31 @@ final class MethodWriter extends MethodVisitor {
    * @param offset the bytecode offset of the instruction to which the frame corresponds.
    * @param numLocal the number of local variables in the frame.
    * @param numStack the number of stack elements in the frame.
+   * @param numUnsetFields the number of unset fields in the frame, or -1 for 'base' frames.
    * @return the index of the next element to be written in this frame.
    */
-  int visitFrameStart(final int offset, final int numLocal, final int numStack) {
-    int frameLength = 3 + numLocal + numStack;
+  int visitFrameStart(
+      final int offset, final int numLocal, final int numStack, final int numUnsetFields) {
+    int frameLength = 4 + numLocal + numStack + Math.max(numUnsetFields, 0);
     if (currentFrame == null || currentFrame.length < frameLength) {
       currentFrame = new int[frameLength];
     }
     currentFrame[0] = offset;
     currentFrame[1] = numLocal;
     currentFrame[2] = numStack;
-    return 3;
+    currentFrame[3] = numUnsetFields;
+    return 4;
   }
 
   /**
-   * Sets an abstract type in {@link #currentFrame}.
+   * Sets an abstract type or a strict init field index in {@link #currentFrame}.
    *
    * @param frameIndex the index of the element to be set in {@link #currentFrame}.
-   * @param abstractType an abstract type.
+   * @param value either an abstract type or an index in the strict init field table of the {@link
+   *     SymbolTable}.
    */
-  void visitAbstractType(final int frameIndex, final int abstractType) {
-    currentFrame[frameIndex] = abstractType;
+  void visitFrameValue(final int frameIndex, final int value) {
+    currentFrame[frameIndex] = value;
   }
 
   /**
@@ -1860,20 +1907,21 @@ final class MethodWriter extends MethodVisitor {
   private void putFrame() {
     final int numLocal = currentFrame[1];
     final int numStack = currentFrame[2];
+    final int numUnsetFields = currentFrame[3];
     if (symbolTable.getMajorVersion() < Opcodes.V1_6) {
       // Generate a StackMap attribute entry, which are always uncompressed.
       stackMapTableEntries.putShort(currentFrame[0]).putShort(numLocal);
-      putAbstractTypes(3, 3 + numLocal);
+      putAbstractTypes(4, 4 + numLocal);
       stackMapTableEntries.putShort(numStack);
-      putAbstractTypes(3 + numLocal, 3 + numLocal + numStack);
+      putAbstractTypes(4 + numLocal, 4 + numLocal + numStack);
       return;
     }
     final int offsetDelta =
         stackMapTableNumberOfEntries == 0
             ? currentFrame[0]
             : currentFrame[0] - previousFrame[0] - 1;
-    final int previousNumlocal = previousFrame[1];
-    final int numLocalDelta = numLocal - previousNumlocal;
+    final int previousNumLocal = previousFrame[1];
+    final int numLocalDelta = numLocal - previousNumLocal;
     int type = Frame.FULL_FRAME;
     if (numStack == 0) {
       switch (numLocalDelta) {
@@ -1902,13 +1950,50 @@ final class MethodWriter extends MethodVisitor {
     }
     if (type != Frame.FULL_FRAME) {
       // Verify if locals are the same as in the previous frame.
-      int frameIndex = 3;
-      for (int i = 0; i < previousNumlocal && i < numLocal; i++) {
+      int frameIndex = 4;
+      for (int i = 0; i < previousNumLocal && i < numLocal; i++) {
         if (currentFrame[frameIndex] != previousFrame[frameIndex]) {
           type = Frame.FULL_FRAME;
           break;
         }
         frameIndex++;
+      }
+    }
+    if (numUnsetFields >= 0 && (accessFlags & Constants.ACC_STRICT_INIT_CONSTRUCTOR) != 0) {
+      // Check whether an explicit early larval frame is needed, or if it can be implicit. This
+      // depends on the previous frame.
+      boolean useEarlyLarvalFrame;
+      int firstUnsetField = 4 + numLocal + numStack;
+      int previousNumUnsetFields = previousFrame[3];
+      if (numUnsetFields == 0) {
+        // If the previous frame was not an early larval frame, or if it had no unset field, we can
+        // use an implicit early larval frame. This is because section 4.7.4 of the JMVS stats that
+        // "if the frame has a local variable of type uninitializedThis, then [...] the unset fields
+        // are the same as those of the previous frame, if it was in an early larval state, or the
+        // empty list otherwise."
+        useEarlyLarvalFrame = previousNumUnsetFields > 0;
+      } else if (numUnsetFields == previousNumUnsetFields) {
+        // If the previous frame has the same unset fields as this one, we can use an implicit early
+        // larval frame, for the same reason as above.
+        useEarlyLarvalFrame = false;
+        int firstPreviousUnsetField = 4 + previousNumLocal + previousFrame[2];
+        for (int i = 0; i < numUnsetFields; ++i) {
+          if (currentFrame[firstUnsetField + i] != previousFrame[firstPreviousUnsetField + i]) {
+            useEarlyLarvalFrame = true;
+            break;
+          }
+        }
+      } else {
+        useEarlyLarvalFrame = true;
+      }
+      if (useEarlyLarvalFrame) {
+        stackMapTableEntries.putByte(Frame.EARLY_LARVAL);
+        stackMapTableEntries.putShort(numUnsetFields);
+        for (int i = 0; i < numUnsetFields; ++i) {
+          Symbol unsetField = symbolTable.getStrictInitField(currentFrame[firstUnsetField + i]);
+          stackMapTableEntries.putShort(
+              symbolTable.addConstantNameAndType(unsetField.name, unsetField.value));
+        }
       }
     }
     switch (type) {
@@ -1917,13 +2002,13 @@ final class MethodWriter extends MethodVisitor {
         break;
       case Frame.SAME_LOCALS_1_STACK_ITEM_FRAME:
         stackMapTableEntries.putByte(Frame.SAME_LOCALS_1_STACK_ITEM_FRAME + offsetDelta);
-        putAbstractTypes(3 + numLocal, 4 + numLocal);
+        putAbstractTypes(4 + numLocal, 5 + numLocal);
         break;
       case Frame.SAME_LOCALS_1_STACK_ITEM_FRAME_EXTENDED:
         stackMapTableEntries
             .putByte(Frame.SAME_LOCALS_1_STACK_ITEM_FRAME_EXTENDED)
             .putShort(offsetDelta);
-        putAbstractTypes(3 + numLocal, 4 + numLocal);
+        putAbstractTypes(4 + numLocal, 5 + numLocal);
         break;
       case Frame.SAME_FRAME_EXTENDED:
         stackMapTableEntries.putByte(Frame.SAME_FRAME_EXTENDED).putShort(offsetDelta);
@@ -1937,14 +2022,14 @@ final class MethodWriter extends MethodVisitor {
         stackMapTableEntries
             .putByte(Frame.SAME_FRAME_EXTENDED + numLocalDelta)
             .putShort(offsetDelta);
-        putAbstractTypes(3 + previousNumlocal, 3 + numLocal);
+        putAbstractTypes(4 + previousNumLocal, 4 + numLocal);
         break;
       case Frame.FULL_FRAME:
       default:
         stackMapTableEntries.putByte(Frame.FULL_FRAME).putShort(offsetDelta).putShort(numLocal);
-        putAbstractTypes(3, 3 + numLocal);
+        putAbstractTypes(4, 4 + numLocal);
         stackMapTableEntries.putShort(numStack);
-        putAbstractTypes(3 + numLocal, 3 + numLocal + numStack);
+        putAbstractTypes(4 + numLocal, 4 + numLocal + numStack);
         break;
     }
   }

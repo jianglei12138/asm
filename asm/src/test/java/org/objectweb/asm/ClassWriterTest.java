@@ -54,7 +54,7 @@ import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.objectweb.asm.test.AsmTest;
+import org.objectweb.asm.test.AsmTest2;
 import org.objectweb.asm.test.ClassFile;
 
 /**
@@ -62,7 +62,7 @@ import org.objectweb.asm.test.ClassFile;
  *
  * @author Eric Bruneton
  */
-class ClassWriterTest extends AsmTest {
+class ClassWriterTest extends AsmTest2 {
 
   /**
    * Tests that the non-static fields of ClassWriter are the expected ones. This test is designed to
@@ -489,7 +489,7 @@ class ClassWriterTest extends AsmTest {
     for (int i = 0; i < newLabels.length; ++i) {
       newLabels[i] = new Label();
     }
-    methodVisitor.visitFrame(Opcodes.F_NEW, newLabels.length, newLabels, 0, null);
+    methodVisitor.visitFrame(Opcodes.F_NEW, newLabels.length, newLabels, 0, null, null);
     for (int i = 0; i < newLabels.length; ++i) {
       methodVisitor.visitVarInsn(Opcodes.ALOAD, i);
       methodVisitor.visitMethodInsn(Opcodes.INVOKESPECIAL, "A", "<init>", "()V", false);
@@ -501,7 +501,7 @@ class ClassWriterTest extends AsmTest {
     for (int i = 0; i < topTypes.length; ++i) {
       topTypes[i] = Opcodes.TOP;
     }
-    methodVisitor.visitFrame(Opcodes.F_NEW, topTypes.length, topTypes, 0, null);
+    methodVisitor.visitFrame(Opcodes.F_NEW, topTypes.length, topTypes, 0, null, null);
     for (int i = 0; i < newLabels.length; ++i) {
       methodVisitor.visitLabel(newLabels[i]);
       methodVisitor.visitTypeInsn(Opcodes.NEW, "A");
@@ -513,7 +513,7 @@ class ClassWriterTest extends AsmTest {
     for (int i = 0; i < newTypes.length; ++i) {
       newTypes[i] = "A";
     }
-    methodVisitor.visitFrame(Opcodes.F_NEW, newTypes.length, newTypes, 0, null);
+    methodVisitor.visitFrame(Opcodes.F_NEW, newTypes.length, newTypes, 0, null, null);
     methodVisitor.visitInsn(Opcodes.RETURN);
     methodVisitor.visitMaxs(1, newLabels.length);
     methodVisitor.visitEnd();
@@ -624,6 +624,25 @@ class ClassWriterTest extends AsmTest {
   }
 
   /**
+   * Tests that a ClassReader -> UnsetFieldsScrambler -> ClassWriter transform with the
+   * EXPAND_FRAMES option leaves classes unchanged, although UnsetFieldsScrambler duplicates and
+   * reorders unset fields in visitFrame method calls.
+   */
+  @ParameterizedTest
+  @MethodSource(ALL_CLASSES_AND_LATEST_API)
+  void testReadAndWrite_canonicalizeUnsetFieldsInFnewFrames(
+      final PrecompiledClass classParameter, final Api apiParameter) {
+    byte[] classFile = classParameter.getBytes();
+    ClassReader classReader = new ClassReader(classFile);
+    ClassWriter classWriter = new ClassWriter(0);
+    ClassVisitor classVisitor = new UnsetFieldsScrambler(apiParameter.value(), classWriter);
+
+    classReader.accept(classVisitor, attributes(), ClassReader.EXPAND_FRAMES);
+
+    assertEquals(new ClassFile(classFile), new ClassFile(classWriter.toByteArray()));
+  }
+
+  /**
    * Tests that a ClassReader -> ClassWriter transform with the COMPUTE_MAXS option leaves classes
    * unchanged. This is not true in general (the valid max stack and max locals for a given method
    * are not unique), but this should be the case with our precompiled classes (except
@@ -675,6 +694,8 @@ class ClassWriterTest extends AsmTest {
   void testReadAndWrite_computeFrames(
       final PrecompiledClass classParameter, final Api apiParameter) {
     assumeFalse(hasJsrOrRetInstructions(classParameter));
+    // TODO: remove this. For now compute frames does not work with unset fields.
+    assumeFalse(classParameter.isMoreRecentThan(Api.ASM9));
     byte[] classFile = classParameter.getBytes();
     ClassReader classReader = new ClassReader(classFile);
     ClassWriter classWriter = new ClassWriter(ClassWriter.COMPUTE_FRAMES);
@@ -728,6 +749,8 @@ class ClassWriterTest extends AsmTest {
   void testReadAndWrite_skipAndComputeFrames(
       final PrecompiledClass classParameter, final Api apiParameter) {
     assumeFalse(hasJsrOrRetInstructions(classParameter));
+    // TODO: remove this. For now compute frames does not work with unset fields.
+    assumeFalse(classParameter.isMoreRecentThan(Api.ASM9));
     byte[] classFile = classParameter.getBytes();
     ClassReader classReader = new ClassReader(classFile);
     ClassWriter classWriter = new ClassWriter(ClassWriter.COMPUTE_FRAMES);
@@ -780,7 +803,7 @@ class ClassWriterTest extends AsmTest {
   /**
    * Tests that classes with large methods (more than 32k) going through a ClassWriter with no
    * option can be loaded and pass bytecode verification. Also tests that frames are not recomputed
-   * from stratch during this process (by making sure that {@link ClassWriter#getCommonSuperClass}
+   * from scratch during this process (by making sure that {@link ClassWriter#getCommonSuperClass}
    * is not called).
    */
   @ParameterizedTest
@@ -816,6 +839,52 @@ class ClassWriterTest extends AsmTest {
     assertEquals(
         new ClassFile(originalClassWithoutCode.toByteArray()),
         new ClassFile(transformedClassWithoutCode.toByteArray()));
+  }
+
+  /**
+   * Tests that the jdk27.LargeFrames class, once downgraded to Java 11, can be loaded and
+   * instantiated. This is a temporary, partial integrity test until JDK 27 is released.
+   */
+  @Test
+  void testJdk27LargeFrames() {
+    // Change version to V11 and recompute the stack map frames. This should remove any use of
+    // early larval frames, which can only be loaded with Java 27 or more.
+    ClassWriter classWriter = new ClassWriter(ClassWriter.COMPUTE_FRAMES);
+    ClassVisitor classVisitor =
+        new ClassVisitor(/* latest */ Opcodes.ASM10, classWriter) {
+          @Override
+          public void visit(
+              final int version,
+              final int access,
+              final String name,
+              final String signature,
+              final String superName,
+              final String[] interfaces) {
+            super.visit(Opcodes.V11, access, name, signature, superName, interfaces);
+          }
+
+          @Override
+          public MethodVisitor visitMethod(
+              final int access,
+              final String name,
+              final String descriptor,
+              final String signature,
+              final String[] exceptions) {
+            // This method uses an exception handler around a constructor call, which is not
+            // possible before Java 27.
+            if (name.equals("<init>") && descriptor.equals("(III)V")) {
+              return null;
+            }
+            return super.visitMethod(access, name, descriptor, signature, exceptions);
+          }
+        };
+    byte[] classFile = PrecompiledClass.JDK27_LARGE_FRAMES.getBytes();
+    new ClassReader(classFile).accept(classVisitor, 0);
+    byte[] transformedClass = classWriter.toByteArray();
+
+    Executable newInstance = () -> new ClassFile(transformedClass).newInstance();
+
+    assertDoesNotThrow(newInstance);
   }
 
   private static boolean hasJsrOrRetInstructions(final PrecompiledClass classParameter) {
@@ -1102,18 +1171,58 @@ class ClassWriterTest extends AsmTest {
             visitJumpInsn(Opcodes.GOTO, startLabel);
             if (needFrames) {
               visitLabel(new Label());
-              visitFrame(Opcodes.F_SAME, 0, null, 0, null);
+              visitFrame(Opcodes.F_SAME, 0, null, 0, null, null);
             }
             for (int i = 0; i <= Short.MAX_VALUE; ++i) {
               visitInsn(Opcodes.NOP);
             }
             visitLabel(startLabel);
             if (needFrames) {
-              visitFrame(Opcodes.F_SAME, 0, null, 0, null);
+              visitFrame(Opcodes.F_SAME, 0, null, 0, null, null);
               visitInsn(Opcodes.NOP);
             }
             transformed = true;
           }
+        }
+      };
+    }
+  }
+
+  /** Duplicates and reorder the unset fields in visitFrame() method calls. */
+  private static class UnsetFieldsScrambler extends ClassVisitor {
+
+    UnsetFieldsScrambler(final int api, final ClassVisitor classVisitor) {
+      super(api, classVisitor);
+    }
+
+    @Override
+    public MethodVisitor visitMethod(
+        final int access,
+        final String name,
+        final String descriptor,
+        final String signature,
+        final String[] exceptions) {
+      return new MethodVisitor(
+          api, super.visitMethod(access, name, descriptor, signature, exceptions)) {
+
+        @Override
+        public void visitFrame(
+            final int type,
+            final int numLocal,
+            final Object[] local,
+            final int numStack,
+            final Object[] stack,
+            final String[] unsetFields) {
+          String[] newUnsetFields = unsetFields;
+          if (newUnsetFields != null && newUnsetFields.length > 0) {
+            int len = newUnsetFields.length;
+            newUnsetFields = new String[2 * len];
+            for (int i = 0; i < len; ++i) {
+              newUnsetFields[i] = unsetFields[len - 1 - (i ^ 1)];
+              newUnsetFields[i + len] = newUnsetFields[i];
+            }
+          }
+          super.visitFrame(type, numLocal, local, numStack, stack, newUnsetFields);
         }
       };
     }

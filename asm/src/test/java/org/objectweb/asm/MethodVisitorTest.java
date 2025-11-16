@@ -36,14 +36,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.StringWriter;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
-import org.objectweb.asm.test.AsmTest;
+import org.objectweb.asm.test.AsmTest2;
 
 /**
  * Unit tests for {@link MethodVisitor}.
  *
  * @author Eric Bruneton
  */
-class MethodVisitorTest extends AsmTest {
+class MethodVisitorTest extends AsmTest2 {
 
   @Test
   void testConstructor_validApi() {

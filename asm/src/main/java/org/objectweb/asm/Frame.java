@@ -27,6 +27,8 @@
 // THE POSSIBILITY OF SUCH DAMAGE.
 package org.objectweb.asm;
 
+import java.util.Arrays;
+
 /**
  * The input and output stack map frames of a basic block.
  *
@@ -235,6 +237,16 @@ class Frame {
    */
   private int[] initializations;
 
+  /**
+   * Additional fields used to compute the unset fields in the stack map frames of classes whose
+   * version is larger than or equal to {@link Opcodes#V27}. This field is set only for constructor
+   * frames in such classes, other than {@link Object}, and which have at least one {@link
+   * Opcodes#ACC_STRICT_INIT} field. This avoids using more memory than necessary for most {@link
+   * Frame} instances, at the cost of a bit more for those in constructors with strict init fields
+   * (compared with inlining these fields in {@link Frame}). An alternative is to use a subclass.
+   */
+  private UnsetFields unsetFields;
+
   // -----------------------------------------------------------------------------------------------
   // Constructor
   // -----------------------------------------------------------------------------------------------
@@ -243,9 +255,13 @@ class Frame {
    * Constructs a new Frame.
    *
    * @param owner the basic block to which these input and output stack map frames correspond.
+   * @param withUnsetFieldsExtension whether to allocate the frame's {@link #unsetFields}.
    */
-  Frame(final Label owner) {
+  Frame(final Label owner, final boolean withUnsetFieldsExtension) {
     this.owner = owner;
+    if (withUnsetFieldsExtension) {
+      this.unsetFields = new UnsetFields();
+    }
   }
 
   /**
@@ -265,6 +281,7 @@ class Frame {
     outputStackTop = frame.outputStackTop;
     initializationCount = frame.initializationCount;
     initializations = frame.initializations;
+    unsetFields = frame.unsetFields;
   }
 
   // -----------------------------------------------------------------------------------------------
@@ -408,11 +425,15 @@ class Frame {
     inputStack = new int[0];
     int inputLocalIndex = 0;
     if ((access & Opcodes.ACC_STATIC) == 0) {
-      if ((access & Constants.ACC_CONSTRUCTOR) == 0) {
+      if ((access & Constants.ACC_CONSTRUCTOR) == 0
+          || symbolTable.getClassName().equals("java/lang/Object")) {
         inputLocals[inputLocalIndex++] =
             REFERENCE_KIND | symbolTable.addType(symbolTable.getClassName());
       } else {
         inputLocals[inputLocalIndex++] = UNINITIALIZED_THIS;
+        if (unsetFields != null) {
+          unsetFields.initInputUnsetFields(symbolTable, null);
+        }
       }
     }
     for (Type argumentType : Type.getArgumentTypes(descriptor)) {
@@ -438,13 +459,16 @@ class Frame {
    * @param numStack the number of operand stack elements.
    * @param stack the operand stack types, described using the same format as in {@link
    *     MethodVisitor#visitFrame}.
+   * @param unsetFields the instance initialization state, described using the same format as in
+   *     {@link MethodVisitor#visitFrame}.
    */
   final void setInputFrameFromApiFormat(
       final SymbolTable symbolTable,
       final int numLocal,
       final Object[] local,
       final int numStack,
-      final Object[] stack) {
+      final Object[] stack,
+      final String[] unsetFields) {
     int inputLocalIndex = 0;
     for (int i = 0; i < numLocal; ++i) {
       inputLocals[inputLocalIndex++] = getAbstractTypeFromApiFormat(symbolTable, local[i]);
@@ -471,6 +495,13 @@ class Frame {
     }
     outputStackTop = 0;
     initializationCount = 0;
+    if (this.unsetFields != null) {
+      if (unsetFields != null) {
+        this.unsetFields.initInputUnsetFields(symbolTable, unsetFields);
+      } else {
+        this.unsetFields.clearInputUnsetFields();
+      }
+    }
   }
 
   final int getInputStackSize() {
@@ -1127,11 +1158,9 @@ class Frame {
    * Computes the concrete output type corresponding to a given abstract output type.
    *
    * @param abstractOutputType an abstract output type.
-   * @param numStack the size of the input stack, used to resolve abstract output types of
-   *     STACK_KIND kind.
    * @return the concrete output type corresponding to 'abstractOutputType'.
    */
-  private int getConcreteOutputType(final int abstractOutputType, final int numStack) {
+  int getConcreteOutputType(final int abstractOutputType) {
     int dim = abstractOutputType & DIM_MASK;
     int kind = abstractOutputType & KIND_MASK;
     if (kind == LOCAL_KIND) {
@@ -1148,6 +1177,7 @@ class Frame {
       // By definition, a STACK_KIND type designates the concrete type of a local variable at
       // the beginning of the basic block corresponding to this frame (which is known when
       // this method is called, but was not when the abstract type was computed).
+      int numStack = inputStack.length;
       int concreteOutputType = dim + inputStack[numStack - (abstractOutputType & VALUE_MASK)];
       if ((abstractOutputType & TOP_IF_LONG_OR_DOUBLE_FLAG) != 0
           && (concreteOutputType == LONG || concreteOutputType == DOUBLE)) {
@@ -1167,9 +1197,10 @@ class Frame {
    * @param symbolTable the type table to use to lookup and store type {@link Symbol}.
    * @param dstFrame the {@link Frame} whose input frame must be updated. This should be the frame
    *     of a successor, in the control flow graph, of the basic block corresponding to this frame.
-   * @param catchTypeIndex if 'frame' corresponds to an exception handler basic block, the type
-   *     table index of the caught exception type, otherwise 0.
-   * @return {@literal true} if the input frame of 'frame' has been changed by this operation.
+   * @param catchTypeIndex if <code>dstFrame</code> corresponds to an exception handler basic block,
+   *     the type table index of the caught exception type, otherwise 0.
+   * @return {@literal true} if the input frame of <code>dstFrame</code> has been changed by this
+   *     operation.
    */
   final boolean merge(
       final SymbolTable symbolTable, final Frame dstFrame, final int catchTypeIndex) {
@@ -1179,7 +1210,6 @@ class Frame {
     // to this frame, by resolving its abstract output types, and merge these concrete types with
     // those of the local variables in the input frame of dstFrame.
     int numLocal = inputLocals.length;
-    int numStack = inputStack.length;
     if (dstFrame.inputLocals == null) {
       dstFrame.inputLocals = new int[numLocal];
       frameChanged = true;
@@ -1193,7 +1223,7 @@ class Frame {
           // value at the beginning of the block.
           concreteOutputType = inputLocals[i];
         } else {
-          concreteOutputType = getConcreteOutputType(abstractOutputType, numStack);
+          concreteOutputType = getConcreteOutputType(abstractOutputType);
         }
       } else {
         // If the local variable has never been assigned in this basic block, it is equal to its
@@ -1248,7 +1278,7 @@ class Frame {
     // same as the one above for local variables).
     for (int i = 0; i < outputStackTop; ++i) {
       int abstractOutputType = outputStack[i];
-      int concreteOutputType = getConcreteOutputType(abstractOutputType, numStack);
+      int concreteOutputType = getConcreteOutputType(abstractOutputType);
       if (initializations != null) {
         concreteOutputType = getInitializedType(symbolTable, concreteOutputType);
       }
@@ -1357,7 +1387,7 @@ class Frame {
 
   /**
    * Makes the given {@link MethodWriter} visit the input frame of this {@link Frame}. The visit is
-   * done with the {@link MethodWriter#visitFrameStart}, {@link MethodWriter#visitAbstractType} and
+   * done with the {@link MethodWriter#visitFrameStart}, {@link MethodWriter#visitFrameValue} and
    * {@link MethodWriter#visitFrameEnd} methods.
    *
    * @param methodWriter the {@link MethodWriter} that should visit the input frame of this {@link
@@ -1369,6 +1399,7 @@ class Frame {
     int[] localTypes = inputLocals;
     int numLocal = 0;
     int numTrailingTop = 0;
+    int numUnsetFields = -1;
     int i = 0;
     while (i < localTypes.length) {
       int localType = localTypes[i];
@@ -1378,6 +1409,9 @@ class Frame {
       } else {
         numLocal += numTrailingTop + 1;
         numTrailingTop = 0;
+        if (localType == UNINITIALIZED_THIS) {
+          numUnsetFields = 0;
+        }
       }
     }
     // Compute the stack size, ignoring TOP types that are just after a LONG or a DOUBLE.
@@ -1389,19 +1423,26 @@ class Frame {
       i += (stackType == LONG || stackType == DOUBLE) ? 2 : 1;
       numStack++;
     }
+    if (numUnsetFields == 0 && unsetFields != null) {
+      numUnsetFields = unsetFields.getNumInputUnsetFields();
+    }
     // Visit the frame and its content.
-    int frameIndex = methodWriter.visitFrameStart(owner.bytecodeOffset, numLocal, numStack);
+    int frameIndex =
+        methodWriter.visitFrameStart(owner.bytecodeOffset, numLocal, numStack, numUnsetFields);
     i = 0;
     while (numLocal-- > 0) {
       int localType = localTypes[i];
       i += (localType == LONG || localType == DOUBLE) ? 2 : 1;
-      methodWriter.visitAbstractType(frameIndex++, localType);
+      methodWriter.visitFrameValue(frameIndex++, localType);
     }
     i = 0;
     while (numStack-- > 0) {
       int stackType = stackTypes[i];
       i += (stackType == LONG || stackType == DOUBLE) ? 2 : 1;
-      methodWriter.visitAbstractType(frameIndex++, stackType);
+      methodWriter.visitFrameValue(frameIndex++, stackType);
+    }
+    if (unsetFields != null && numUnsetFields > 0) {
+      unsetFields.visitInputUnsetFields(methodWriter, frameIndex);
     }
     methodWriter.visitFrameEnd();
   }
@@ -1486,6 +1527,99 @@ class Frame {
       output
           .putByte(ITEM_OBJECT)
           .putShort(symbolTable.addConstantClass(typeDescriptor.toString()).index);
+    }
+  }
+
+  // TODO: add an optimized version for less than 64 strict init fields?
+  /**
+   * Information used to compute the unset fields in the stack map frames of classes whose version
+   * is larger than or equal to {@link Opcodes#V27}.
+   */
+  static class UnsetFields {
+    /**
+     * A bitset whose i-th bit is 1 if and only if the i-th field in the strict init field table of
+     * the {@link SymbolTable} is unset at the beginning of the basic block corresponding to the
+     * owner {@link Frame} of this {@link UnsetFields}. This field is not set during the visit of
+     * each instruction in {@link MethodWriter}, except for the implicit first frame.
+     */
+    private long[] inputUnsetFields;
+
+    /**
+     * Creates and initializes the {@link #inputUnsetFields} of this {@link UnsetFields}.
+     *
+     * @param symbolTable the symbol table of the class being visited.
+     * @param unsetFields the name and descriptor of the unset fields to add in the newly created
+     *     {@link #inputUnsetFields}. If {@literal null}, all the fields from the strict init field
+     *     table of <code>symbolTable</code> are added.
+     */
+    void initInputUnsetFields(final SymbolTable symbolTable, final String[] unsetFields) {
+      int strictInitFieldCount = symbolTable.getStrictInitFieldCount();
+      int len = (strictInitFieldCount + 63) / 64;
+      inputUnsetFields = new long[len];
+      if (unsetFields == null) {
+        for (int i = 0; i < len; ++i) {
+          if (strictInitFieldCount >= 64) {
+            inputUnsetFields[i] = 0xFFFFFFFFFFFFFFFFL;
+            strictInitFieldCount -= 64;
+          } else {
+            inputUnsetFields[i] = (1L << strictInitFieldCount) - 1;
+          }
+        }
+      } else {
+        for (int i = 0, n = unsetFields.length; i < n; i += 2) {
+          int index = symbolTable.getStrictInitField(unsetFields[i], unsetFields[i + 1]).index;
+          int slot = index / 64;
+          int bit = index % 64;
+          inputUnsetFields[slot] |= (1L << bit);
+        }
+      }
+    }
+
+    /** Resets all the bits of {@link #inputUnsetFields} to 0. */
+    void clearInputUnsetFields() {
+      if (inputUnsetFields != null) {
+        Arrays.fill(inputUnsetFields, 0);
+      }
+    }
+
+    /**
+     * Returns the number of strict init fields which are unset at the beginning of the basic block
+     * corresponding to the owner {@link Frame} of this {@link UnsetFields}.
+     *
+     * @return the number of strict init fields which are unset at the beginning of the basic block
+     *     corresponding to the owner {@link Frame} of this {@link UnsetFields}.
+     */
+    int getNumInputUnsetFields() {
+      if (inputUnsetFields == null) {
+        return 0;
+      }
+      int result = 0;
+      for (int i = inputUnsetFields.length - 1; i >= 0; i--) {
+        result += Long.bitCount(inputUnsetFields[i]);
+      }
+      return result;
+    }
+
+    /**
+     * Calls {@link MethodWriter#visitFrameValue} with the index of each strict init field which is
+     * unset at the beginning of the basic block corresponding to the owner {@link Frame} of this
+     * {@link UnsetFields}. This should only be called if {@link #getNumInputUnsetFields} is non
+     * zero.
+     *
+     * @param methodWriter the writer which created the owner {@link Frame}.
+     * @param frameIndex the frame value index to use to visit the first strict init field index.
+     */
+    void visitInputUnsetFields(final MethodWriter methodWriter, final int frameIndex) {
+      int len = inputUnsetFields.length;
+      int index = frameIndex;
+      for (int i = 0; i < len; ++i) {
+        long bits = inputUnsetFields[i];
+        for (int j = 0; j < 64; ++j) {
+          if ((bits & (1L << j)) != 0) {
+            methodWriter.visitFrameValue(index++, i * 64 + j);
+          }
+        }
+      }
     }
   }
 }
