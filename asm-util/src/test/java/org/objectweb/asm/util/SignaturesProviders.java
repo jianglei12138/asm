@@ -10,8 +10,8 @@ import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.FieldVisitor;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.test.AsmTest;
-import org.objectweb.asm.test.AsmTest.PrecompiledClass;
+import org.objectweb.asm.test.AsmTest2;
+import org.objectweb.asm.test.AsmTest2.PrecompiledClass;
 
 /**
  * Provides class, field and method signatures for parameterized unit tests.
@@ -25,9 +25,9 @@ public final class SignaturesProviders {
   private static final List<String> METHOD_SIGNATURES = new ArrayList<>();
 
   static {
-    AsmTest.allClassesAndLatestApi()
+    AsmTest2.allClassesAndLatestApi()
         .map(argument -> (PrecompiledClass) argument.get()[0])
-        .filter(precompiledClass -> !precompiledClass.isMoreRecentThan(AsmTest.Api.ASM7))
+        .filter(precompiledClass -> !precompiledClass.isMoreRecentThan(AsmTest2.Api.ASM7))
         .forEach(precompiledClass -> collectSignatures(precompiledClass));
     assertFalse(CLASS_SIGNATURES.isEmpty());
     assertFalse(FIELD_SIGNATURES.isEmpty());
@@ -39,7 +39,7 @@ public final class SignaturesProviders {
   private static void collectSignatures(final PrecompiledClass classParameter) {
     ClassReader classReader = new ClassReader(classParameter.getBytes());
     classReader.accept(
-        new ClassVisitor(/* latest api*/ Opcodes.ASM9) {
+        new ClassVisitor(/* latest */ Opcodes.ASM10) {
           @Override
           public void visit(
               final int version,

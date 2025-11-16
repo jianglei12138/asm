@@ -367,7 +367,7 @@ public class CheckMethodAdapter extends MethodVisitor {
    */
   public CheckMethodAdapter(
       final MethodVisitor methodVisitor, final Map<Label, Integer> labelInsnIndices) {
-    this(/* latest api = */ Opcodes.ASM9, methodVisitor, labelInsnIndices);
+    this(/* latest api = */ Opcodes.ASM10, methodVisitor, labelInsnIndices);
     if (getClass() != CheckMethodAdapter.class) {
       throw new IllegalStateException();
     }
@@ -414,7 +414,12 @@ public class CheckMethodAdapter extends MethodVisitor {
       final MethodVisitor methodVisitor,
       final Map<Label, Integer> labelInsnIndices) {
     this(
-        /* latest api = */ Opcodes.ASM9, access, name, descriptor, methodVisitor, labelInsnIndices);
+        /* latest api = */ Opcodes.ASM10,
+        access,
+        name,
+        descriptor,
+        methodVisitor,
+        labelInsnIndices);
     if (getClass() != CheckMethodAdapter.class) {
       throw new IllegalStateException();
     }
@@ -584,10 +589,18 @@ public class CheckMethodAdapter extends MethodVisitor {
   @Override
   public void visitFrame(
       final int type,
-      final int numLocal,
+      final int numLocalAndSource,
       final Object[] local,
       final int numStack,
-      final Object[] stack) {
+      final Object[] stack,
+      final String[] unsetFields) {
+    if (api < Opcodes.ASM10 && (numLocalAndSource & Opcodes.SOURCE_DEPRECATED) == 0) {
+      // Redirect the call to the deprecated version of this method.
+      super.visitFrame(type, numLocalAndSource, local, numStack, stack, unsetFields);
+      return;
+    }
+    int numLocal = numLocalAndSource & ~Opcodes.SOURCE_MASK;
+
     if (insnCount == lastFrameInsnIndex) {
       throw new IllegalStateException("At most one frame can be visited at a given code location.");
     }
@@ -650,9 +663,25 @@ public class CheckMethodAdapter extends MethodVisitor {
       ++numCompressedFrames;
     }
     if (numExpandedFrames > 0 && numCompressedFrames > 0) {
-      throw new IllegalArgumentException("Expanded and compressed frames must not be mixed.");
+      throw new IllegalArgumentException("Expanded and compressed frames must not be mixed");
     }
-    super.visitFrame(type, numLocal, local, numStack, stack);
+    if (unsetFields != null) {
+      if ((version & 0xFFFF) < Opcodes.V27) {
+        throw new IllegalArgumentException(
+            "visitFrame with unset fields can't be used prior to Java 27");
+      }
+      if (unsetFields.length % 2 == 1) {
+        throw new IllegalArgumentException("Array unsetFields[] has a odd number of elements");
+      }
+      for (int i = 0; i < unsetFields.length; ++i) {
+        if (i % 2 == 0) {
+          checkUnqualifiedName(version, unsetFields[i], "unset field name");
+        } else {
+          checkDescriptor(version, unsetFields[i], false);
+        }
+      }
+    }
+    super.visitFrame(type, numLocalAndSource, local, numStack, stack, unsetFields);
   }
 
   @Override

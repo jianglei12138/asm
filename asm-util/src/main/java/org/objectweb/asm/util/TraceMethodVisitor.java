@@ -62,7 +62,7 @@ public final class TraceMethodVisitor extends MethodVisitor {
    * @param printer the printer to convert the visited method into text.
    */
   public TraceMethodVisitor(final MethodVisitor methodVisitor, final Printer printer) {
-    super(/* latest api = */ Opcodes.ASM9, methodVisitor);
+    super(/* latest api = */ Opcodes.ASM10, methodVisitor);
     this.p = printer;
   }
 
@@ -120,14 +120,30 @@ public final class TraceMethodVisitor extends MethodVisitor {
   }
 
   @Override
+  @SuppressWarnings("deprecation")
   public void visitFrame(
       final int type,
       final int numLocal,
       final Object[] local,
       final int numStack,
-      final Object[] stack) {
-    p.visitFrame(type, numLocal, local, numStack, stack);
-    super.visitFrame(type, numLocal, local, numStack, stack);
+      final Object[] stack,
+      final String[] unsetFields) {
+    // Call the method that p is supposed to implement, depending on its api version.
+    if (p.api < Opcodes.ASM10) {
+      if (unsetFields != null) {
+        throw new IllegalArgumentException("visitFrame with unset fields requires ASM10");
+      }
+      // If p is an ASMifier (resp. Textifier), or a subclass that does not override the old
+      // visitFrame method, the default implementation in Printer will redirect this to the new
+      // method in ASMifier (resp. Textifier). In all other cases, p overrides the old method and
+      // this call executes it.
+      p.visitFrame(type, numLocal, local, numStack, stack);
+    } else {
+      p.visitFrame(type, numLocal, local, numStack, stack, unsetFields);
+    }
+    if (mv != null) {
+      mv.visitFrame(type, numLocal, local, numStack, stack, unsetFields);
+    }
   }
 
   @Override

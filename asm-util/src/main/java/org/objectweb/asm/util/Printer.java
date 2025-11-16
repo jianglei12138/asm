@@ -875,9 +875,50 @@ public abstract class Printer {
    * @param numStack the number of operand stack elements in the visited frame.
    * @param stack the operand stack types in this frame. This array must not be modified. Its
    *     content has the same format as the "local" array.
+   * @deprecated use {@link #visitFrame(int, int, Object[], int, Object[], String[])} instead.
    */
-  public abstract void visitFrame(
-      int type, int numLocal, Object[] local, int numStack, Object[] stack);
+  @Deprecated
+  public void visitFrame(
+      final int type,
+      final int numLocal,
+      final Object[] local,
+      final int numStack,
+      final Object[] stack) {
+    // This method was abstract before ASM10, and was therefore always overridden (without any
+    // call to 'super'). Thus, at this point we necessarily have api >= ASM10, and we must then
+    // redirect the method call to the ASM10 visitFrame() method.
+    visitFrame(type, numLocal, local, numStack, stack, null);
+  }
+
+  /**
+   * Method stack frame. See {@link org.objectweb.asm.MethodVisitor#visitFrame}.
+   *
+   * @param type the type of this stack map frame. Must be {@link Opcodes#F_NEW} for expanded
+   *     frames, or {@link Opcodes#F_FULL}, {@link Opcodes#F_APPEND}, {@link Opcodes#F_CHOP}, {@link
+   *     Opcodes#F_SAME} or {@link Opcodes#F_APPEND}, {@link Opcodes#F_SAME1} for compressed frames.
+   * @param numLocal the number of local variables in the visited frame.
+   * @param local the local variable types in this frame. This array must not be modified. Primitive
+   *     types are represented by {@link Opcodes#TOP}, {@link Opcodes#INTEGER}, {@link
+   *     Opcodes#FLOAT}, {@link Opcodes#LONG}, {@link Opcodes#DOUBLE}, {@link Opcodes#NULL} or
+   *     {@link Opcodes#UNINITIALIZED_THIS} (long and double are represented by a single element).
+   *     Reference types are represented by String objects (representing internal names, see {@link
+   *     Type#getInternalName()}), and uninitialized types by Label objects (this label designates
+   *     the NEW instruction that created this uninitialized value).
+   * @param numStack the number of operand stack elements in the visited frame.
+   * @param stack the operand stack types in this frame. This array must not be modified. Its
+   *     content has the same format as the "local" array.
+   * @param unsetFields the unset instance fields. This array has the same format as described in
+   *     {@link org.objectweb.asm.MethodVisitor#visitFrame}.
+   */
+  public void visitFrame(
+      final int type,
+      final int numLocal,
+      final Object[] local,
+      final int numStack,
+      final Object[] stack,
+      final String[] unsetFields) {
+    throw new UnsupportedOperationException(UNSUPPORTED_OPERATION);
+  }
 
   /**
    * Method instruction. See {@link org.objectweb.asm.MethodVisitor#visitInsn}

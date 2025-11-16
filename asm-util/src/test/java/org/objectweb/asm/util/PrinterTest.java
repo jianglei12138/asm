@@ -48,7 +48,7 @@ class PrinterTest {
 
   @Test
   void testVisitModule_unsupportedByDefault() {
-    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10_EXPERIMENTAL);
+    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10);
 
     Executable visitModule = () -> printer.visitModule(null, 0, null);
 
@@ -58,7 +58,7 @@ class PrinterTest {
 
   @Test
   void testVisitNestHost_unsupportedByDefault() {
-    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10_EXPERIMENTAL);
+    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10);
 
     Executable visitNestHost = () -> printer.visitNestHost(null);
 
@@ -68,7 +68,7 @@ class PrinterTest {
 
   @Test
   void testVisitClassTypeAnnotation_unsupportedByDefault() {
-    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10_EXPERIMENTAL);
+    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10);
 
     Executable visitClassTypeAnnotation =
         () -> printer.visitClassTypeAnnotation(0, null, null, false);
@@ -80,7 +80,7 @@ class PrinterTest {
 
   @Test
   void testVisitNestMember_unsupportedByDefault() {
-    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10_EXPERIMENTAL);
+    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10);
 
     Executable visitNestMember = () -> printer.visitNestMember(null);
 
@@ -90,7 +90,7 @@ class PrinterTest {
 
   @Test
   void testVisitPermittedSubclass_unsupportedByDefault() {
-    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10_EXPERIMENTAL);
+    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10);
 
     Executable visitPermittedSubclass = () -> printer.visitPermittedSubclass(null);
 
@@ -100,7 +100,7 @@ class PrinterTest {
 
   @Test
   void testVisitMainClass_unsupportedByDefault() {
-    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10_EXPERIMENTAL);
+    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10);
 
     Executable visitMainClass = () -> printer.visitMainClass(null);
 
@@ -110,7 +110,7 @@ class PrinterTest {
 
   @Test
   void testVisitPackage_unsupportedByDefault() {
-    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10_EXPERIMENTAL);
+    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10);
 
     Executable visitPackage = () -> printer.visitPackage(null);
 
@@ -120,7 +120,7 @@ class PrinterTest {
 
   @Test
   void testVisitRequire_unsupportedByDefault() {
-    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10_EXPERIMENTAL);
+    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10);
 
     Executable visitRequire = () -> printer.visitRequire(null, 0, null);
 
@@ -130,7 +130,7 @@ class PrinterTest {
 
   @Test
   void testVisitExport_unsupportedByDefault() {
-    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10_EXPERIMENTAL);
+    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10);
 
     Executable visitExport = () -> printer.visitExport(null, 0);
 
@@ -140,7 +140,7 @@ class PrinterTest {
 
   @Test
   void testVisitOpen_unsupportedByDefault() {
-    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10_EXPERIMENTAL);
+    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10);
 
     Executable visitOpen = () -> printer.visitOpen(null, 0);
 
@@ -150,7 +150,7 @@ class PrinterTest {
 
   @Test
   void testVisitUse_unsupportedByDefault() {
-    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10_EXPERIMENTAL);
+    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10);
 
     Executable visitUse = () -> printer.visitUse(null);
 
@@ -160,7 +160,7 @@ class PrinterTest {
 
   @Test
   void testVisitProvide_unsupportedByDefault() {
-    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10_EXPERIMENTAL);
+    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10);
 
     Executable visitProvide = () -> printer.visitProvide(null);
 
@@ -170,7 +170,7 @@ class PrinterTest {
 
   @Test
   void testVisitModuleEnd_unsupportedByDefault() {
-    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10_EXPERIMENTAL);
+    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10);
 
     Executable visitModuleEnd = () -> printer.visitModuleEnd();
 
@@ -180,7 +180,7 @@ class PrinterTest {
 
   @Test
   void testVisitFieldTypeAnnotation_unsupportedByDefault() {
-    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10_EXPERIMENTAL);
+    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10);
 
     Executable visitFieldTypeAnnotation =
         () -> printer.visitFieldTypeAnnotation(0, null, null, false);
@@ -192,7 +192,7 @@ class PrinterTest {
 
   @Test
   void testVisitParameter_unsupportedByDefault() {
-    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10_EXPERIMENTAL);
+    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10);
 
     Executable visitParameter = () -> printer.visitParameter(null, 0);
 
@@ -202,7 +202,7 @@ class PrinterTest {
 
   @Test
   void testVisitMethodTypeAnnotation_unsupportedByDefault() {
-    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10_EXPERIMENTAL);
+    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10);
 
     Executable visitMethodTypeAnnotation =
         () -> printer.visitMethodTypeAnnotation(0, null, null, false);
@@ -214,7 +214,7 @@ class PrinterTest {
 
   @Test
   void testVisitAnnotableParameterCount_unsupportedByDefault() {
-    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10_EXPERIMENTAL);
+    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10);
 
     Executable visitAnnotableParameterCount = () -> printer.visitAnnotableParameterCount(0, false);
 
@@ -236,7 +236,7 @@ class PrinterTest {
 
   @Test
   void testVisitMethodInsn_unsupportedByDefault() {
-    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10_EXPERIMENTAL);
+    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10);
 
     Executable visitMethodInsn =
         () -> printer.visitMethodInsn(Opcodes.INVOKESPECIAL, "owner", "name", "()V", false);
@@ -247,7 +247,7 @@ class PrinterTest {
 
   @Test
   void testVisitMethodInsn_ifItf_unsupportedByDefault() {
-    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10_EXPERIMENTAL);
+    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10);
 
     Executable visitMethodInsn =
         () -> printer.visitMethodInsn(Opcodes.INVOKESPECIAL, "owner", "name", "()V", true);
@@ -258,7 +258,7 @@ class PrinterTest {
 
   @Test
   void testVisitInsnAnnotation_unsupportedByDefault() {
-    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10_EXPERIMENTAL);
+    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10);
 
     Executable visitInsnAnnotation = () -> printer.visitInsnAnnotation(0, null, null, false);
 
@@ -268,7 +268,7 @@ class PrinterTest {
 
   @Test
   void testVisitTryCatchAnnotation_unsupportedByDefault() {
-    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10_EXPERIMENTAL);
+    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10);
 
     Executable visitTryCatchAnnotation =
         () -> printer.visitTryCatchAnnotation(0, null, null, false);
@@ -280,7 +280,7 @@ class PrinterTest {
 
   @Test
   void testVisitLocalVariableAnnotation_unsupportedByDefault() {
-    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10_EXPERIMENTAL);
+    Printer printer = new EmptyPrinter(/* latest */ Opcodes.ASM10);
 
     Executable visitLocalVariableAnnotation =
         () -> printer.visitLocalVariableAnnotation(0, null, null, null, null, null, false);

@@ -44,7 +44,7 @@ import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.objectweb.asm.ClassReader;
-import org.objectweb.asm.test.AsmTest;
+import org.objectweb.asm.test.AsmTest2;
 
 /**
  * Unit tests for {@link Textifier}.
@@ -52,7 +52,7 @@ import org.objectweb.asm.test.AsmTest;
  * @author Eugene Kuleshov
  * @author Eric Bruneton
  */
-class TextifierTest extends AsmTest {
+class TextifierTest extends AsmTest2 {
 
   private static final String EXPECTED_USAGE =
       "Prints a disassembled view of the given class.\n"
@@ -70,7 +70,7 @@ class TextifierTest extends AsmTest {
    * @throws IOException if the expected text can't be read from disk.
    */
   @ParameterizedTest
-  @MethodSource(ALL_CLASSES_AND_ALL_APIS)
+  @MethodSource(ALL_CLASSES_AND_LATEST_API)
   void testTextify_precompiledClass(final PrecompiledClass classParameter, final Api apiParameter)
       throws IOException {
     byte[] classFile = classParameter.getBytes();

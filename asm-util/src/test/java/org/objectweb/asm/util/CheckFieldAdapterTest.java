@@ -34,14 +34,13 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.objectweb.asm.TypeReference;
-import org.objectweb.asm.test.AsmTest;
 
 /**
  * Unit tests for {@link CheckFieldAdapter}.
  *
  * @author Eric Bruneton
  */
-class CheckFieldAdapterTest extends AsmTest {
+class CheckFieldAdapterTest {
 
   @Test
   void testConstructor() {

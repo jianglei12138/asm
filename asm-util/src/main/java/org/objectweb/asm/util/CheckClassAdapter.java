@@ -145,6 +145,9 @@ public class CheckClassAdapter extends ClassVisitor {
    */
   private String nestMemberPackageName;
 
+  /** Whether a {@link #visitMethod} method for a constructor has been called. */
+  private boolean visitConstructorCalled;
+
   /** Whether the {@link #visitEnd} method has been called. */
   private boolean visitEndCalled;
 
@@ -174,7 +177,7 @@ public class CheckClassAdapter extends ClassVisitor {
    * @throws IllegalStateException If a subclass calls this constructor.
    */
   public CheckClassAdapter(final ClassVisitor classVisitor, final boolean checkDataFlow) {
-    this(/* latest api = */ Opcodes.ASM9, classVisitor, checkDataFlow);
+    this(/* latest api = */ Opcodes.ASM10, classVisitor, checkDataFlow);
     if (getClass() != CheckClassAdapter.class) {
       throw new IllegalStateException();
     }
@@ -408,7 +411,11 @@ public class CheckClassAdapter extends ClassVisitor {
             | Opcodes.ACC_SYNTHETIC
             | Opcodes.ACC_ENUM
             | Opcodes.ACC_MANDATED
-            | Opcodes.ACC_DEPRECATED);
+            | Opcodes.ACC_DEPRECATED
+            | Opcodes.ACC_STRICT_INIT);
+    if ((access & Opcodes.ACC_STRICT_INIT) != 0 && visitConstructorCalled) {
+      throw new IllegalStateException("ACC_SRICT_INIT fields must be visited before constructors");
+    }
     CheckMethodAdapter.checkUnqualifiedName(version, name, "field name");
     CheckMethodAdapter.checkDescriptor(version, descriptor, /* canBeVoid= */ false);
     if (signature != null) {
@@ -445,6 +452,9 @@ public class CheckClassAdapter extends ClassVisitor {
             | Opcodes.ACC_SYNTHETIC
             | Opcodes.ACC_MANDATED
             | Opcodes.ACC_DEPRECATED);
+    if ("<init>".equals(name)) {
+      visitConstructorCalled = true;
+    }
     if (!"<init>".equals(name) && !"<clinit>".equals(name)) {
       CheckMethodAdapter.checkMethodIdentifier(version, name, "method name");
     }
@@ -1048,7 +1058,7 @@ public class CheckClassAdapter extends ClassVisitor {
       final PrintWriter printWriter) {
     ClassNode classNode = new ClassNode();
     classReader.accept(
-        new CheckClassAdapter(/*latest*/ Opcodes.ASM9, classNode, false) {},
+        new CheckClassAdapter(/*latest*/ Opcodes.ASM10, classNode, false) {},
         ClassReader.SKIP_DEBUG);
 
     Type syperType = classNode.superName == null ? null : Type.getObjectType(classNode.superName);

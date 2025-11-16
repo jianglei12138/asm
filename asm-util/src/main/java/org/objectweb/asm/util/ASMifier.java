@@ -135,7 +135,7 @@ public class ASMifier extends Printer {
    * @throws IllegalStateException If a subclass calls this constructor.
    */
   public ASMifier() {
-    this(/* latest api = */ Opcodes.ASM9, "classWriter", 0);
+    this(/* latest api = */ Opcodes.ASM10, "classWriter", 0);
     if (getClass() != ASMifier.class) {
       throw new IllegalStateException();
     }
@@ -760,7 +760,8 @@ public class ASMifier extends Printer {
       final int numLocal,
       final Object[] local,
       final int numStack,
-      final Object[] stack) {
+      final Object[] stack,
+      final String[] unsetFields) {
     stringBuilder.setLength(0);
     switch (type) {
       case Opcodes.F_NEW:
@@ -808,6 +809,18 @@ public class ASMifier extends Printer {
         break;
       default:
         throw new IllegalArgumentException();
+    }
+    if (unsetFields == null) {
+      stringBuilder.append(", null");
+    } else {
+      stringBuilder.append(", new String[] {");
+      for (int i = 0; i < unsetFields.length; ++i) {
+        if (i > 0) {
+          stringBuilder.append(", ");
+        }
+        appendConstant(unsetFields[i]);
+      }
+      stringBuilder.append('}');
     }
     stringBuilder.append(");\n");
     text.add(stringBuilder.toString());
