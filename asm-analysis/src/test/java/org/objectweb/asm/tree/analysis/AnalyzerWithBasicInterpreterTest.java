@@ -45,8 +45,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.test.AsmTest;
-import org.objectweb.asm.test.AsmTest.PrecompiledClass;
+import org.objectweb.asm.test.AsmTest2;
+import org.objectweb.asm.test.AsmTest2.PrecompiledClass;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodNode;
 
@@ -55,7 +55,7 @@ import org.objectweb.asm.tree.MethodNode;
  *
  * @author Eric Bruneton
  */
-class AnalyzerWithBasicInterpreterTest extends AsmTest {
+class AnalyzerWithBasicInterpreterTest extends AsmTest2 {
 
   private static final String CLASS_NAME = "C";
 
@@ -179,7 +179,7 @@ class AnalyzerWithBasicInterpreterTest extends AsmTest {
     new ClassReader(PrecompiledClass.JDK8_ALL_FRAMES.getBytes()).accept(classNode, 0);
     Analyzer<BasicValue> analyzer =
         new Analyzer<BasicValue>(
-            new BasicInterpreter(/* latest */ Opcodes.ASM10_EXPERIMENTAL) {
+            new BasicInterpreter(/* latest */ Opcodes.ASM10) {
               @Override
               public BasicValue merge(final BasicValue value1, final BasicValue value2) {
                 return new BasicValue(super.merge(value1, value2).getType());

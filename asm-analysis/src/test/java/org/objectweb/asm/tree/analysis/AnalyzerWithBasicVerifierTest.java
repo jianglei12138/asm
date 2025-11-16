@@ -39,7 +39,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.Label;
 import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.test.AsmTest;
+import org.objectweb.asm.test.AsmTest2;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodNode;
 
@@ -48,7 +48,7 @@ import org.objectweb.asm.tree.MethodNode;
  *
  * @author Eric Bruneton
  */
-class AnalyzerWithBasicVerifierTest extends AsmTest {
+class AnalyzerWithBasicVerifierTest extends AsmTest2 {
 
   private static final String CLASS_NAME = "C";
 

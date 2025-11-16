@@ -36,14 +36,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.objectweb.asm.AnnotationVisitor;
 import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.test.AsmTest;
 
 /**
  * Unit tests for {@link AnnotationNode}.
  *
  * @author Eric Bruneton
  */
-class AnnotationNodeTest extends AsmTest {
+class AnnotationNodeTest {
 
   @Test
   void testConstructor() {
@@ -103,7 +102,7 @@ class AnnotationNodeTest extends AsmTest {
     annotationNode.visitAnnotation("annotation", "Lpkg/Annotation;");
     AnnotationNode dstAnnotationNode = new AnnotationNode("LJ;");
     AnnotationVisitor skipNestedAnnotationsVisitor =
-        new AnnotationVisitor(/* latest */ Opcodes.ASM10_EXPERIMENTAL, dstAnnotationNode) {
+        new AnnotationVisitor(/* latest */ Opcodes.ASM10, dstAnnotationNode) {
 
           @Override
           public AnnotationVisitor visitAnnotation(final String name, final String descriptor) {

@@ -35,29 +35,20 @@ import org.junit.jupiter.api.function.Executable;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.ModuleVisitor;
 import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.test.AsmTest;
 
 /**
  * Unit tests for {@link ModuleNode}.
  *
  * @author Eric Bruneton
  */
-class ModuleNodeTest extends AsmTest {
+class ModuleNodeTest {
 
   @Test
   void testConstructor() {
     ModuleNode moduleNode1 = new ModuleNode("module1", 123, "1.0");
     ModuleNode moduleNode2 =
         new ModuleNode(
-            /* latest */ Opcodes.ASM10_EXPERIMENTAL,
-            "module2",
-            456,
-            "2.0",
-            null,
-            null,
-            null,
-            null,
-            null) {};
+            /* latest */ Opcodes.ASM10, "module2", 456, "2.0", null, null, null, null, null) {};
 
     assertEquals("module1", moduleNode1.name);
     assertEquals(123, moduleNode1.access);
@@ -79,7 +70,7 @@ class ModuleNodeTest extends AsmTest {
     ModuleNode moduleNode = new ModuleNode("module", 123, "1.0");
     ModuleNode dstModuleNode = new ModuleNode("", 0, "");
     ClassVisitor copyModuleVisitor =
-        new ClassVisitor(/* latest */ Opcodes.ASM10_EXPERIMENTAL) {
+        new ClassVisitor(/* latest */ Opcodes.ASM10) {
           @Override
           public ModuleVisitor visitModule(
               final String name, final int access, final String version) {

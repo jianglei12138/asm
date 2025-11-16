@@ -99,7 +99,7 @@ public class FieldNode extends FieldVisitor {
       final String descriptor,
       final String signature,
       final Object value) {
-    this(/* latest api = */ Opcodes.ASM9, access, name, descriptor, signature, value);
+    this(/* latest api = */ Opcodes.ASM10, access, name, descriptor, signature, value);
     if (getClass() != FieldNode.class) {
       throw new IllegalStateException();
     }

@@ -31,14 +31,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
-import org.objectweb.asm.test.AsmTest;
 
 /**
  * Unit tests for {@link TableSwitchInsnNode}.
  *
  * @author Eric Bruneton
  */
-class TableSwitchInsnNodeTest extends AsmTest {
+class TableSwitchInsnNodeTest {
 
   @Test
   void testConstructor() {

@@ -155,7 +155,7 @@ public class MethodNode extends MethodVisitor {
    * @throws IllegalStateException If a subclass calls this constructor.
    */
   public MethodNode() {
-    this(/* latest api = */ Opcodes.ASM9);
+    this(/* latest api = */ Opcodes.ASM10);
     if (getClass() != MethodNode.class) {
       throw new IllegalStateException();
     }
@@ -191,7 +191,7 @@ public class MethodNode extends MethodVisitor {
       final String descriptor,
       final String signature,
       final String[] exceptions) {
-    this(/* latest api = */ Opcodes.ASM9, access, name, descriptor, signature, exceptions);
+    this(/* latest api = */ Opcodes.ASM10, access, name, descriptor, signature, exceptions);
     if (getClass() != MethodNode.class) {
       throw new IllegalStateException();
     }
@@ -323,17 +323,26 @@ public class MethodNode extends MethodVisitor {
   @Override
   public void visitFrame(
       final int type,
-      final int numLocal,
+      final int numLocalAndSource,
       final Object[] local,
       final int numStack,
-      final Object[] stack) {
+      final Object[] stack,
+      final String[] unsetFields) {
+    if (api < Opcodes.ASM10 && (numLocalAndSource & Opcodes.SOURCE_DEPRECATED) == 0) {
+      // Redirect the call to the deprecated version of this method.
+      super.visitFrame(type, numLocalAndSource, local, numStack, stack, unsetFields);
+      return;
+    }
+    int numLocal = numLocalAndSource & ~Opcodes.SOURCE_MASK;
+
     instructions.add(
         new FrameNode(
             type,
             numLocal,
             local == null ? null : getLabelNodes(local),
             numStack,
-            stack == null ? null : getLabelNodes(stack)));
+            stack == null ? null : getLabelNodes(stack),
+            unsetFields));
   }
 
   @Override
@@ -627,6 +636,16 @@ public class MethodNode extends MethodVisitor {
         if (insn instanceof LdcInsnNode) {
           Object value = ((LdcInsnNode) insn).cst;
           if (value instanceof ConstantDynamic) {
+            throw new UnsupportedClassVersionException();
+          }
+        }
+      }
+    }
+    if (api < Opcodes.ASM10) {
+      for (int i = instructions.size() - 1; i >= 0; --i) {
+        AbstractInsnNode insn = instructions.get(i);
+        if (insn instanceof FrameNode) {
+          if (((FrameNode) insn).unsetFields != null) {
             throw new UnsupportedClassVersionException();
           }
         }

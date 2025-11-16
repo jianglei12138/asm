@@ -52,7 +52,7 @@ public class SourceInterpreter extends Interpreter<SourceValue> implements Opcod
    * version.
    */
   public SourceInterpreter() {
-    super(/* latest api = */ ASM9);
+    super(/* latest api = */ ASM10);
     if (getClass() != SourceInterpreter.class) {
       throw new IllegalStateException();
     }

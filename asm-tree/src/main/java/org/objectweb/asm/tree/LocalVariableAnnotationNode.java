@@ -84,7 +84,7 @@ public class LocalVariableAnnotationNode extends TypeAnnotationNode {
       final LabelNode[] end,
       final int[] index,
       final String descriptor) {
-    this(/* latest api = */ Opcodes.ASM9, typeRef, typePath, start, end, index, descriptor);
+    this(/* latest api = */ Opcodes.ASM10, typeRef, typePath, start, end, index, descriptor);
   }
 
   /**

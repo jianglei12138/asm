@@ -32,14 +32,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.Handle;
 import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.test.AsmTest;
 
 /**
  * Unit tests for {@link InvokeDynamicInsnNode}.
  *
  * @author Eric Bruneton
  */
-class InvokeDynamicInsnNodeTest extends AsmTest {
+class InvokeDynamicInsnNodeTest {
 
   @Test
   void testConstructor() {

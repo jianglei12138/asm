@@ -82,11 +82,7 @@ class SimpleVerifierTest {
     Type interfaceType = Type.getObjectType("I");
     SimpleVerifier simpleVerifier =
         new SimpleVerifier(
-            /* latest */ Opcodes.ASM10_EXPERIMENTAL,
-            baseType,
-            superType,
-            List.of(interfaceType),
-            false) {
+            /* latest */ Opcodes.ASM10, baseType, superType, List.of(interfaceType), false) {
 
           @Override
           public boolean isAssignableFrom(final Type type1, final Type type2) {
@@ -119,8 +115,7 @@ class SimpleVerifierTest {
     Type baseType = Type.getObjectType("C");
     Type interfaceType = Type.getObjectType("I");
     SimpleVerifier simpleVerifier =
-        new SimpleVerifier(
-            /* latest */ Opcodes.ASM10_EXPERIMENTAL, interfaceType, null, null, true) {
+        new SimpleVerifier(/* latest */ Opcodes.ASM10, interfaceType, null, null, true) {
 
           @Override
           protected Type getSuperClass(final Type type) {

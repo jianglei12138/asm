@@ -28,8 +28,10 @@
 package org.objectweb.asm.tree;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
@@ -69,6 +71,15 @@ public class FrameNode extends AbstractInsnNode {
    */
   public List<Object> stack;
 
+  /**
+   * The non static, {@link Opcodes#ACC_STRICT_INIT} fields which might not have been set when
+   * execution reaches the instruction just after this {@link FrameNode}. This list is either
+   * expanded or compressed, depending on the frame {@link #type}, as described in {@link
+   * MethodVisitor#visitFrame}. Note in particular that a {@literal null} value has a different
+   * meaning than an empty set.
+   */
+  public Set<NameAndType> unsetFields;
+
   private FrameNode() {
     super(-1);
   }
@@ -98,6 +109,37 @@ public class FrameNode extends AbstractInsnNode {
       final Object[] local,
       final int numStack,
       final Object[] stack) {
+    this(type, numLocal, local, numStack, stack, null);
+  }
+
+  /**
+   * Constructs a new {@link FrameNode}.
+   *
+   * @param type the type of this frame. Must be {@link Opcodes#F_NEW} for expanded frames, or
+   *     {@link Opcodes#F_FULL}, {@link Opcodes#F_APPEND}, {@link Opcodes#F_CHOP}, {@link
+   *     Opcodes#F_SAME} or {@link Opcodes#F_APPEND}, {@link Opcodes#F_SAME1} for compressed frames.
+   * @param numLocal number of local variables of this stack map frame. Long and double values count
+   *     for one variable.
+   * @param local the types of the local variables of this stack map frame. Elements of this list
+   *     can be Integer, String or LabelNode objects (for primitive, reference and uninitialized
+   *     types respectively - see {@link MethodVisitor}). Long and double values are represented by
+   *     a single element.
+   * @param numStack number of operand stack elements of this stack map frame. Long and double
+   *     values count for one stack element.
+   * @param stack the types of the operand stack elements of this stack map frame. Elements of this
+   *     list can be Integer, String or LabelNode objects (for primitive, reference and
+   *     uninitialized types respectively - see {@link MethodVisitor}). Long and double values are
+   *     represented by a single element.
+   * @param unsetFields the unset instance fields, using the same format as described in {@link
+   *     MethodVisitor}.
+   */
+  public FrameNode(
+      final int type,
+      final int numLocal,
+      final Object[] local,
+      final int numStack,
+      final Object[] stack,
+      final String[] unsetFields) {
     super(-1);
     this.type = type;
     switch (type) {
@@ -120,6 +162,12 @@ public class FrameNode extends AbstractInsnNode {
       default:
         throw new IllegalArgumentException();
     }
+    if (unsetFields != null) {
+      this.unsetFields = new HashSet<>();
+      for (int i = 0, n = unsetFields.length; i < n; i += 2) {
+        this.unsetFields.add(new NameAndType(unsetFields[i], unsetFields[i + 1]));
+      }
+    }
   }
 
   @Override
@@ -129,22 +177,33 @@ public class FrameNode extends AbstractInsnNode {
 
   @Override
   public void accept(final MethodVisitor methodVisitor) {
+    String[] unsetFields = null;
+    if (this.unsetFields != null) {
+      int len = this.unsetFields.size();
+      int index = 0;
+      unsetFields = new String[2 * len];
+      for (NameAndType unsetField : this.unsetFields) {
+        unsetFields[index++] = unsetField.name;
+        unsetFields[index++] = unsetField.descriptor;
+      }
+    }
     switch (type) {
       case Opcodes.F_NEW:
       case Opcodes.F_FULL:
-        methodVisitor.visitFrame(type, local.size(), asArray(local), stack.size(), asArray(stack));
+        methodVisitor.visitFrame(
+            type, local.size(), asArray(local), stack.size(), asArray(stack), unsetFields);
         break;
       case Opcodes.F_APPEND:
-        methodVisitor.visitFrame(type, local.size(), asArray(local), 0, null);
+        methodVisitor.visitFrame(type, local.size(), asArray(local), 0, null, unsetFields);
         break;
       case Opcodes.F_CHOP:
-        methodVisitor.visitFrame(type, local.size(), null, 0, null);
+        methodVisitor.visitFrame(type, local.size(), null, 0, null, unsetFields);
         break;
       case Opcodes.F_SAME:
-        methodVisitor.visitFrame(type, 0, null, 0, null);
+        methodVisitor.visitFrame(type, 0, null, 0, null, unsetFields);
         break;
       case Opcodes.F_SAME1:
-        methodVisitor.visitFrame(type, 0, null, 1, asArray(stack));
+        methodVisitor.visitFrame(type, 0, null, 1, asArray(stack), unsetFields);
         break;
       default:
         throw new IllegalArgumentException();
@@ -173,6 +232,12 @@ public class FrameNode extends AbstractInsnNode {
           stackElement = clonedLabels.get(stackElement);
         }
         clone.stack.add(stackElement);
+      }
+    }
+    if (unsetFields != null) {
+      clone.unsetFields = new HashSet<>();
+      for (NameAndType unsetField : unsetFields) {
+        clone.unsetFields.add(new NameAndType(unsetField.name, unsetField.descriptor));
       }
     }
     return clone;
